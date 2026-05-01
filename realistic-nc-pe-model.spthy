@@ -1,7 +1,50 @@
 theory NC_PE
 begin
 
+builtins: diffie-hellman, symmetric-encryption
 functions: commit/1, hash/1
+
+/* CPACE PAKE */
+
+
+functions: compute_generator/1
+
+rule PAKE_Init_Send: 
+    [
+        PAKE_Init_Begin(password), 
+        Fr(~v0)
+    ]
+    -->
+    [
+        Out(compute_generator(password)^~v0), 
+        PAKE_Init_Await_Response(password, ~v0)
+    ]
+
+rule PAKE_Resp_Send: 
+    [
+        PAKE_Resp_Begin(password), 
+        Fr(~v1), 
+        In(expv0)
+    ]
+    --[
+        Neq(expv0, DH_neutral)
+    ]->
+    [
+        Out(compute_generator(password)^~v1), 
+        PAKE_Resp_Success(password, expv0^~v1)
+    ]
+
+rule PAKE_Init_Finish: 
+    [
+        PAKE_Init_Await_Response(password, ~v0), 
+        In(expv1)
+    ]
+    --[
+        Neq(expv1, DH_neutral)
+    ]-> 
+    [
+        PAKE_Init_Success(password, expv1^~v0)
+    ]
 
 /* Secure channel */
 
@@ -130,6 +173,9 @@ rule Resp_PE0_Decommit:
     ]
 
 rule Init_PE0_Receive_Nonce: 
+    let 
+        hash_of_transcript_v0_v1 = hash(<transcript, 'PE', ~v0, ~v1>)
+    in 
     [
         Init_Stage0_End(transcript, 'PE', ~v0, RespCommit),
         In(~v1)
@@ -138,35 +184,53 @@ rule Init_PE0_Receive_Nonce:
         Eq(commit(~v1), RespCommit)
     ]->
     [
-        Out_OOB('Initiator', 'User', <'Display', hash(<transcript, 'PE', ~v0, ~v1>)>), 
-        Init_PE0_Wait_User(transcript, 'PE', ~v0, ~v1)
+        Out_OOB('Initiator', 'User', <'Display', hash_of_transcript_v0_v1>), 
+        PAKE_Init_Begin(hash_of_transcript_v0_v1), 
+        Init_PE0_Wait_User(transcript, 'PE', ~v0, ~v1, hash_of_transcript_v0_v1)
     ]
 
-rule Resp_PE0_Receive_User_And_Send_Hash: 
+rule Resp_PE0_Receive_User_And_Start_PAKE: 
     [
         Resp_PE0_Awaiting_Passkey(transcript, 'PE', ~v1, InitCommit), 
         In_OOB('User', 'Responder', <'Entry', hash_of_transcript_v0_v1>)
     ]
     --> 
     [
-        Out(commit(hash_of_transcript_v0_v1)), 
+        PAKE_Resp_Begin(hash_of_transcript_v0_v1), 
         Resp_PE0_Wait_Confirm(transcript, 'PE', ~v1, InitCommit, hash_of_transcript_v0_v1)
     ]
 
-rule Init_PE0_Send_Nonce: 
-    [
-        Init_PE0_Wait_User(transcript, 'PE', ~v0, ~v1),
-        In(hash_of_transcript_v0_v1_commit)
-    ]
-    --> 
-    [
-        Out(~v0), 
-        Init_PE0_Await_Decommit(transcript, 'PE', ~v0, ~v1, hash_of_transcript_v0_v1_commit)
-    ]
+// PAKE happens here in the protocol
 
 rule Resp_PE0_Receive_Confirm: 
     [
         Resp_PE0_Wait_Confirm(transcript, 'PE', ~v1, InitCommit, hash_of_transcript_v0_v1), 
+        PAKE_Resp_Success(hash_of_transcript_v0_v1, shared_secret_key)
+    ]
+    -->
+    [
+        Out(senc(<transcript, 'PE', 'responder to initator'>, shared_secret_key)), 
+        Resp_PE0_Wait_Decommit(transcript, 'PE', ~v1, InitCommit, hash_of_transcript_v0_v1)
+    ]
+
+rule Init_PE0_Send_Nonce: 
+    [
+        Init_PE0_Wait_User(transcript, 'PE', ~v0, ~v1, hash_of_transcript_v0_v1), 
+        PAKE_Init_Success(hash_of_transcript_v0_v1, shared_secret_key), 
+        In(senc(<transcript, 'PE', 'responder to initator'>, shared_secret_key))
+    ]
+    --[
+        Init_Success(<transcript, 'PE'>)
+    ]-> 
+    [
+        Out(senc(<transcript, 'PE', 'initator to responder'>, shared_secret_key)),
+        Out(~v0), 
+        Init_PE0_Await_Confirmation(transcript, 'PE', shared_secret_key)
+    ]
+
+rule Resp_PE0_Receive_Decommit: 
+    [
+        Resp_PE0_Wait_Decommit(transcript, 'PE', ~v1, InitCommit, hash_of_transcript_v0_v1), 
         In(~v0)
     ]
     --[
@@ -174,97 +238,15 @@ rule Resp_PE0_Receive_Confirm:
         Eq(hash_of_transcript_v0_v1, hash(<transcript, 'PE', ~v0, ~v1>)), 
         Resp_Success(<transcript, 'PE'>)
     ]->
-    [
-        Out(hash_of_transcript_v0_v1)
-    ]
-
-rule Init_PE0_Receive_Decommit:
-    [
-        Init_PE0_Await_Decommit(transcript, 'PE', ~v0, ~v1, hash_of_transcript_v0_v1_commit), 
-        In(hash(<transcript, 'PE', ~v0, ~v1>)), 
-    ]
-    --[
-        Eq(hash_of_transcript_v0_v1_commit, commit(hash(<transcript, 'PE', ~v0, ~v1>))), 
-        Init_Success(<transcript, 'PE'>)
-    ]-> 
     []
 
 /* Case Init PE Entry & Resp PE Display */
 
-rule Init_PE1_Decommit: 
-    [
-        Init_Stage0_End(transcript, 'PE1', ~v0, RespCommit)
-    ]
-    --> 
-    [
-        Out(~v0), 
-        Out_OOB('Initiator', 'User', 'Numpad'), 
-        Init_PE1_Awaiting_Passkey(transcript, 'PE1', ~v0, RespCommit)
-    ]
-
-rule Resp_PE1_Receive_Nonce: 
-    [
-        Resp_Stage0_End(transcript, 'PE1', ~v1, InitCommit),
-        In(~v0)
-    ]
-    --[
-        Eq(commit(~v0), InitCommit)
-    ]->
-    [
-        Out_OOB('Responder', 'User', <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>), 
-        Resp_PE1_Wait_User(transcript, 'PE1', ~v0, ~v1)
-    ]
-
-rule Init_PE1_Receive_User_And_Send_Hash: 
-    [
-        Init_PE1_Awaiting_Passkey(transcript, 'PE1', ~v0, RespCommit), 
-        In_OOB('User', 'Initiator', <'Entry', hash_of_transcript_v0_v1>)
-    ]
-    --> 
-    [
-        Out(commit(hash_of_transcript_v0_v1)), 
-        Init_PE1_Wait_Confirm(transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1)
-    ]
-
-rule Resp_PE1_Send_Nonce: 
-    [
-        Resp_PE1_Wait_User(transcript, 'PE1', ~v0, ~v1),
-        In(hash_of_transcript_v0_v1_commit)
-    ]
-    --> 
-    [
-        Out(~v1), 
-        Resp_PE1_Await_Decommit(transcript, 'PE1', ~v0, ~v1, hash_of_transcript_v0_v1_commit)
-    ]
-
-rule Init_PE1_Receive_Confirm: 
-    [
-        Init_PE1_Wait_Confirm(transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1), 
-        In(~v1)
-    ]
-    --[
-        Eq(commit(~v1), RespCommit), 
-        Eq(hash_of_transcript_v0_v1, hash(<transcript, 'PE1', ~v0, ~v1>)), 
-        Init_Success(<transcript, 'PE1'>)
-    ]->
-    [
-        Out(hash_of_transcript_v0_v1)
-    ]
-
-rule Resp_PE1_Receive_Decommit:
-    [
-        Resp_PE1_Await_Decommit(transcript, 'PE1', ~v0, ~v1, hash_of_transcript_v0_v1_commit), 
-        In(hash(<transcript, 'PE1', ~v0, ~v1>))
-    ]
-    --[
-        Eq(hash_of_transcript_v0_v1_commit, commit(hash(<transcript, 'PE1', ~v0, ~v1>))), 
-        Resp_Success(<transcript, 'PE1'>)
-    ]-> 
-    []
+/* TODO */
 
 /* Case Init PE Display & Resp PE Entry */
 
-/* TODO I need to formalise PAKE first but I'm going to ignore this */
+/* TODO */
 
 /* User */
 rule User_NC [color=#9AFF9A]:
@@ -285,7 +267,7 @@ rule User_PE_InitToResp [color=#9AFF9A]:
     ] 
     -->
     [
-        // Out_OOB('User', 'Initiator', <'Pair', num>), 
+        Out_OOB('User', 'Initiator', <'Pair', num>), 
         Out_OOB('User', 'Responder', <'Entry', num>)
     ]
 
@@ -297,7 +279,7 @@ rule User_PE_RespToInit [color=#9AFF9A]:
     -->
     [
         Out_OOB('User', 'Initiator', <'Entry', num>), 
-        // Out_OOB('User', 'Responder', <'Pair', num>)
+        Out_OOB('User', 'Responder', <'Pair', num>)
     ]
 
 /* Security properties */
@@ -305,11 +287,28 @@ rule User_PE_RespToInit [color=#9AFF9A]:
 restriction Equality:
     "All x y #i. Eq(x,y) @ i ==> x = y"
 
-lemma Injective_Authentication: 
+restriction Inequality:
+    "All x #i. Neq(x,x) @ #i ==> F"
+
+lemma Initator_Executable: 
+    exists-trace "Ex transcript method. 
+        Ex #i. Init_Running(<transcript, method>) @ i & 
+        Ex #i. Resp_Running(<transcript, method>) @ i & 
+        Ex #i. Init_Success(<transcript, method>) @ i & 
+        Ex #i. Resp_Success(<transcript, method>) @ i"
+
+lemma Initiator_Injective_Authentication: 
     all-traces "
       All transcript method #i. Init_Success(<transcript, method>) @ #i
       ==>
       (Ex #j. Resp_Running(<transcript, method>) @ #j & #j < #i)
+    "
+
+lemma Responder_Injective_Authentication: 
+    all-traces "
+      All transcript method #i. Resp_Success(<transcript, method>) @ #i
+      ==>
+      (Ex #j. Init_Running(<transcript, method>) @ #j & #j < #i)
     "
 
 end 
