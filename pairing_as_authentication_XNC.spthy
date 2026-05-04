@@ -53,7 +53,7 @@ rule send_and_receive_OOB:
 
 /* Devices */
 rule Init: 
-    [] --[ OnlyOneInit() ]-> [ Init_Idle(), Resp_Idle() ]
+    [ Fr(~sid) ] --[ OnlyOneInit() ]-> [ Init_Timer(~sid), Init_Idle(~sid), Resp_Idle(~sid) ]
 
 restriction OnlyOneInit:
     "All #i #j. OnlyOneInit()@#i & OnlyOneInit()@#j ==> #i = #j"
@@ -61,7 +61,7 @@ restriction OnlyOneInit:
 /* Stage 0 */
 rule Init_Send_Commit: 
     [
-        Init_Idle(), 
+        Init_Idle(~sid), 
         In(<transcript, methods>),
         Fr(~v0)
     ]
@@ -70,12 +70,12 @@ rule Init_Send_Commit:
     ]-> 
     [
         Out(commit(~v0)), 
-        Init_Wait_Nonce(transcript, methods, ~v0)
+        Init_Wait_Nonce(~sid, transcript, methods, ~v0)
     ]
 
 rule Resp_Send_Commit: 
     [
-        Resp_Idle(), 
+        Resp_Idle(~sid), 
         In(<transcript, methods>),
         In(InitCommit), 
         Fr(~v1)
@@ -85,17 +85,17 @@ rule Resp_Send_Commit:
     ]-> 
     [
         Out(commit(~v1)), 
-        Resp_Stage0_End(transcript, methods, ~v1, InitCommit)
+        Resp_Stage0_End(~sid, transcript, methods, ~v1, InitCommit)
     ]
 
 rule Init_Receive_Commit: 
     [
-        Init_Wait_Nonce(transcript, methods, ~v0),
+        Init_Wait_Nonce(~sid, transcript, methods, ~v0),
         In(RespCommit) 
     ]
     --> 
     [
-        Init_Stage0_End(transcript, methods, ~v0, RespCommit) 
+        Init_Stage0_End(~sid, transcript, methods, ~v0, RespCommit) 
     ]
 
 /* Stage 1 */
@@ -104,17 +104,17 @@ rule Init_Receive_Commit:
 
 rule Init_Numeric_Comparison_Send_Nonce: 
     [
-        Init_Stage0_End(transcript, 'NC', ~v0, RespCommit) 
+        Init_Stage0_End(~sid, transcript, 'NC', ~v0, RespCommit) 
     ]
     --> 
     [
         Out(~v0), 
-        Init_NC_Wait_Nonce(transcript, 'NC', ~v0, RespCommit)
+        Init_NC_Wait_Nonce(~sid, transcript, 'NC', ~v0, RespCommit)
     ]
 
 rule Resp_Numeric_Comparison_Send_Nonce: 
     [
-        Resp_Stage0_End(transcript, 'NC', ~v1, InitCommit),
+        Resp_Stage0_End(~sid, transcript, 'NC', ~v1, InitCommit),
         In(~v0)
     ] 
     --[
@@ -123,12 +123,12 @@ rule Resp_Numeric_Comparison_Send_Nonce:
     [
         Out(~v1), 
         Out_OOB('Responder', 'User', <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>), 
-        Resp_NC_Wait_User(transcript, 'NC', ~v0, ~v1)
+        Resp_NC_Wait_User(~sid, transcript, 'NC', ~v0, ~v1)
     ]
 
 rule Init_Numeric_Comparison_Receive_Nonce: 
     [
-        Init_NC_Wait_Nonce(transcript, 'NC', ~v0, RespCommit),
+        Init_NC_Wait_Nonce(~sid, transcript, 'NC', ~v0, RespCommit),
         In(~v1)
     ]
     --[
@@ -136,66 +136,66 @@ rule Init_Numeric_Comparison_Receive_Nonce:
     ]->
     [
         Out_OOB('Initiator', 'User', <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>), 
-        Init_NC_Wait_User(transcript, 'NC', ~v0, ~v1)
+        Init_NC_Wait_User(~sid, transcript, 'NC', ~v0, ~v1)
     ]
 
 rule Init_Numeric_Comparison_Receive_User_Confirmation:
     [
-        Init_NC_Wait_User(transcript, 'NC', ~v0, ~v1),
+        Init_NC_Wait_User(~sid, transcript, 'NC', ~v0, ~v1),
         In_OOB('User', 'Initiator', <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>)
     ]
     -->
     [
-        Init_NC_Wait_User1(transcript, 'NC', ~v0, ~v1), 
+        Init_NC_Wait_User1(~sid, transcript, 'NC', ~v0, ~v1), 
         Out_OOB('Initiator', 'User', <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>)
     ]
 
 rule Resp_Numeric_Comparison_Receive_User_Confirmation:
     [
-        Resp_NC_Wait_User(transcript, 'NC', ~v0, ~v1),
+        Resp_NC_Wait_User(~sid, transcript, 'NC', ~v0, ~v1),
         In_OOB('User', 'Responder', <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>)
     ]
     -->
     [
-        Resp_NC_Wait_User1(transcript, 'NC', ~v0, ~v1), 
+        Resp_NC_Wait_User1(~sid, transcript, 'NC', ~v0, ~v1), 
         Out_OOB('Responder', 'User', <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>)
     ]
 
 rule Init_Numeric_Comparison_Receive_User_Confirmation_Again: 
     [
-        Init_NC_Wait_User1(transcript, 'NC', ~v0, ~v1), 
+        Init_NC_Wait_User1(~sid, transcript, 'NC', ~v0, ~v1), 
         In_OOB('User', 'Initiator', <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>)
     ]
     --[
         Init_Success(transcript, 'NC')
     ]->
     [
-        Init_NC_Complete(transcript, 'NC')
+        Init_NC_Complete(~sid, transcript, 'NC')
     ]
 
 rule Resp_Numeric_Comparison_Receive_User_Confirmation_Again: 
     [
-        Resp_NC_Wait_User1(transcript, 'NC', ~v0, ~v1), 
+        Resp_NC_Wait_User1(~sid, transcript, 'NC', ~v0, ~v1), 
         In_OOB('User', 'Responder', <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>)
     ]
     --[
         Resp_Success(transcript, 'NC')
     ]->
     [
-        Resp_NC_Complete(transcript, 'NC')
+        Resp_NC_Complete(~sid, transcript, 'NC')
     ]
 
 /* Case Init PE Display & Resp PE Entry */
 
 rule Resp_PE0_Decommit: 
     [
-        Resp_Stage0_End(transcript, 'PE0', ~v1, InitCommit)
+        Resp_Stage0_End(~sid, transcript, 'PE0', ~v1, InitCommit)
     ]
     --> 
     [
         Out(~v1), 
         Out_OOB('Responder', 'User', 'Numpad'), 
-        Resp_PE0_Awaiting_Passkey(transcript, 'PE0', ~v1, InitCommit)
+        Resp_PE0_Awaiting_Passkey(~sid, transcript, 'PE0', ~v1, InitCommit)
     ]
 
 rule Init_PE0_Receive_Nonce: 
@@ -203,7 +203,7 @@ rule Init_PE0_Receive_Nonce:
         hash_of_transcript_v0_v1 = hash(<transcript, 'PE0', ~v0, ~v1>)
     in 
     [
-        Init_Stage0_End(transcript, 'PE0', ~v0, RespCommit),
+        Init_Stage0_End(~sid, transcript, 'PE0', ~v0, RespCommit),
         In(~v1)
     ]
     --[
@@ -212,36 +212,36 @@ rule Init_PE0_Receive_Nonce:
     [
         Out_OOB('Initiator', 'User', <'Display', hash_of_transcript_v0_v1>), 
         PAKE_Init_Begin(hash_of_transcript_v0_v1), 
-        Init_PE0_Wait_User(transcript, 'PE0', ~v0, ~v1, hash_of_transcript_v0_v1)
+        Init_PE0_Wait_User(~sid, transcript, 'PE0', ~v0, ~v1, hash_of_transcript_v0_v1)
     ]
 
 rule Resp_PE0_Receive_User_And_Start_PAKE: 
     [
-        Resp_PE0_Awaiting_Passkey(transcript, 'PE0', ~v1, InitCommit), 
+        Resp_PE0_Awaiting_Passkey(~sid, transcript, 'PE0', ~v1, InitCommit), 
         In_OOB('User', 'Responder', <'Entry', hash_of_transcript_v0_v1>)
     ]
     --> 
     [
         PAKE_Resp_Begin(hash_of_transcript_v0_v1), 
-        Resp_PE0_Wait_Confirm(transcript, 'PE0', ~v1, InitCommit, hash_of_transcript_v0_v1)
+        Resp_PE0_Wait_Confirm(~sid, transcript, 'PE0', ~v1, InitCommit, hash_of_transcript_v0_v1)
     ]
 
 // PAKE happens here in the protocol
 
 rule Resp_PE0_Receive_Confirm: 
     [
-        Resp_PE0_Wait_Confirm(transcript, 'PE0', ~v1, InitCommit, hash_of_transcript_v0_v1), 
+        Resp_PE0_Wait_Confirm(~sid, transcript, 'PE0', ~v1, InitCommit, hash_of_transcript_v0_v1), 
         PAKE_Resp_Success(hash_of_transcript_v0_v1, shared_secret_key)
     ]
     -->
     [
         Out(senc(<transcript, 'PE0', 'responder to initiator'>, shared_secret_key)), 
-        Resp_PE0_Wait_Decommit(transcript, 'PE0', ~v1, InitCommit, hash_of_transcript_v0_v1)
+        Resp_PE0_Wait_Decommit(~sid, transcript, 'PE0', ~v1, InitCommit, hash_of_transcript_v0_v1)
     ]
 
 rule Init_PE0_Send_Nonce: 
     [
-        Init_PE0_Wait_User(transcript, 'PE0', ~v0, ~v1, hash_of_transcript_v0_v1), 
+        Init_PE0_Wait_User(~sid, transcript, 'PE0', ~v0, ~v1, hash_of_transcript_v0_v1), 
         PAKE_Init_Success(hash_of_transcript_v0_v1, shared_secret_key), 
         In(senc(<transcript, 'PE0', 'responder to initiator'>, shared_secret_key))
     ]
@@ -254,7 +254,7 @@ rule Init_PE0_Send_Nonce:
 
 rule Resp_PE0_Receive_Decommit: 
     [
-        Resp_PE0_Wait_Decommit(transcript, 'PE0', ~v1, InitCommit, hash_of_transcript_v0_v1), 
+        Resp_PE0_Wait_Decommit(~sid, transcript, 'PE0', ~v1, InitCommit, hash_of_transcript_v0_v1), 
         In(~v0)
     ]
     --[
@@ -268,13 +268,13 @@ rule Resp_PE0_Receive_Decommit:
 
 rule Init_PE1_Decommit: 
     [
-        Init_Stage0_End(transcript, 'PE1', ~v0, RespCommit)
+        Init_Stage0_End(~sid, transcript, 'PE1', ~v0, RespCommit)
     ]
     --> 
     [
         Out(~v0), 
         Out_OOB('Initiator', 'User', 'Numpad'), 
-        Init_PE1_Awaiting_Passkey(transcript, 'PE1', ~v0, RespCommit)
+        Init_PE1_Awaiting_Passkey(~sid, transcript, 'PE1', ~v0, RespCommit)
     ]
 
 rule Resp_PE1_Receive_Nonce: 
@@ -282,7 +282,7 @@ rule Resp_PE1_Receive_Nonce:
         hash_of_transcript_v0_v1 = hash(<transcript, 'PE1', ~v0, ~v1>)
     in 
     [
-        Resp_Stage0_End(transcript, 'PE1', ~v1, InitCommit),
+        Resp_Stage0_End(~sid, transcript, 'PE1', ~v1, InitCommit),
         In(~v0)
     ]
     --[
@@ -291,36 +291,36 @@ rule Resp_PE1_Receive_Nonce:
     [
         Out_OOB('Responder', 'User', <'Display', hash_of_transcript_v0_v1>), 
         PAKE_Init_Begin(hash_of_transcript_v0_v1), 
-        Resp_PE1_Wait_User(transcript, 'PE1', ~v0, ~v1, hash_of_transcript_v0_v1)
+        Resp_PE1_Wait_User(~sid, transcript, 'PE1', ~v0, ~v1, hash_of_transcript_v0_v1)
     ]
 
 rule Init_PE1_Receive_User_And_Start_PAKE: 
     [
-        Init_PE1_Awaiting_Passkey(transcript, 'PE1', ~v0, RespCommit), 
+        Init_PE1_Awaiting_Passkey(~sid, transcript, 'PE1', ~v0, RespCommit), 
         In_OOB('User', 'Initiator', <'Entry', hash_of_transcript_v0_v1>)
     ]
     --> 
     [
         PAKE_Resp_Begin(hash_of_transcript_v0_v1), 
-        Init_PE1_Wait_Confirm(transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1)
+        Init_PE1_Wait_Confirm(~sid, transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1)
     ]
 
 // PAKE happens here in the protocol
 
 rule Init_PE1_Receive_Confirm: 
     [
-        Init_PE1_Wait_Confirm(transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1), 
+        Init_PE1_Wait_Confirm(~sid, transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1), 
         PAKE_Resp_Success(hash_of_transcript_v0_v1, shared_secret_key)
     ]
     -->
     [
         Out(senc(<transcript, 'PE1', 'initiator to responder'>, shared_secret_key)), 
-        Init_PE1_Wait_Decommit(transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1)
+        Init_PE1_Wait_Decommit(~sid, transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1)
     ]
 
 rule Resp_PE1_Send_Nonce: 
     [
-        Resp_PE1_Wait_User(transcript, 'PE1', ~v0, ~v1, hash_of_transcript_v0_v1), 
+        Resp_PE1_Wait_User(~sid, transcript, 'PE1', ~v0, ~v1, hash_of_transcript_v0_v1), 
         PAKE_Init_Success(hash_of_transcript_v0_v1, shared_secret_key), 
         In(senc(<transcript, 'PE1', 'initiator to responder'>, shared_secret_key))
     ]
@@ -333,7 +333,7 @@ rule Resp_PE1_Send_Nonce:
 
 rule Init_PE1_Receive_Decommit: 
     [
-        Init_PE1_Wait_Decommit(transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1), 
+        Init_PE1_Wait_Decommit(~sid, transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1), 
         In(~v1)
     ]
     --[
@@ -417,14 +417,15 @@ rule Retry_Responder:
 */
 
 /* Confuses the solver, it accidentally ends up in an infinite loop */
-// rule Retry_Responder: 
-//     [
-//         Resp_PE0_Awaiting_Passkey(transcript, 'PE0', ~v1, InitCommit)
-//     ]
-//     --> 
-//     [
-//         Resp_Idle()
-//     ]
+rule Retry_Responder: 
+    [
+        Init_Timer(~sid), 
+        Resp_PE0_Awaiting_Passkey(~sid, transcript, 'PE0', ~v1, InitCommit)
+    ]
+    --> 
+    [
+        Resp_Idle(~sid)
+    ]
 
 
 /* Security properties */
