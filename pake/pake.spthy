@@ -1,0 +1,100 @@
+theory PAKE
+begin
+
+builtins: diffie-hellman, symmetric-encryption
+functions: commit/1, hash/1
+
+/* CPACE PAKE */
+
+functions: compute_generator/1
+
+restriction Inequality:
+    "All x #i. Neq(x,x) @ #i ==> F"
+
+rule PAKE_Init_Begin: 
+    [
+        In(password)
+    ] 
+    --> 
+    [
+        PAKE_Init_Begin(password)
+    ]
+
+rule PAKE_Resp_Begin: 
+    [
+        In(password)
+    ]
+    --> 
+    [
+        PAKE_Resp_Begin(password)
+    ]
+
+rule PAKE_Init_Send: 
+    [
+        PAKE_Init_Begin(password), 
+        Fr(~v0)
+    ]
+    -->
+    [
+        Out(compute_generator(password)^~v0), 
+        PAKE_Init_Await_Response(password, ~v0)
+    ]
+
+rule PAKE_Resp_Send: 
+    let shared_key = expv0^~v1
+    in 
+    [
+        PAKE_Resp_Begin(password), 
+        Fr(~v1), 
+        In(expv0)
+    ]
+    --[
+        Neq(expv0, DH_neutral), 
+        PAKE_Resp_Success(password, shared_key)
+    ]->
+    [
+        Out(compute_generator(password)^~v1), 
+        PAKE_Resp_Success(password, shared_key)
+    ]
+
+rule PAKE_Init_Finish: 
+    let shared_key = expv1^~v0
+    in
+    [
+        PAKE_Init_Await_Response(password, ~v0), 
+        In(expv1)
+    ]
+    --[
+        Neq(expv1, DH_neutral), 
+        PAKE_Init_Success(password, shared_key)
+    ]-> 
+    [
+        PAKE_Init_Success(password, shared_key)
+    ]
+
+lemma PAKE_Is_Executable: 
+    exists-trace "
+    Ex password shared_key #i #j. 
+        PAKE_Init_Success(password, shared_key) @ #i & 
+        PAKE_Resp_Success(password, shared_key) @ #j
+    "
+
+lemma Adversary_Must_Know_Password_To_Know_Init_Shared_Key [reuse]: 
+    all-traces "
+        All password shared_key #i #j. 
+            PAKE_Init_Success(password, shared_key) @ #i & 
+            K(shared_key) @ #j
+        ==> 
+            (Ex #k. K(password) @ #k & #k < #i)
+        "
+
+lemma Adversary_Must_Know_Password_To_Know_Resp_Shared_Key [reuse]: 
+    all-traces "
+        All password shared_key #i #j. 
+            PAKE_Resp_Success(password, shared_key) @ #i & 
+            K(shared_key) @ #j
+        ==> 
+            (Ex #k. K(password) @ #k & #k < #i)
+    "
+
+end

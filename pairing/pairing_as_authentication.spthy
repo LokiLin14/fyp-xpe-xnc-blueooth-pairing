@@ -1,0 +1,447 @@
+theory NC_PE
+begin
+
+builtins: diffie-hellman, symmetric-encryption
+functions: commit/1, hash/1
+
+/* CPACE PAKE */
+
+
+functions: compute_generator/1
+
+rule PAKE_Init_Send: 
+    [
+        PAKE_Init_Begin(password), 
+        Fr(~v0)
+    ]
+    -->
+    [
+        Out(compute_generator(password)^~v0), 
+        PAKE_Init_Await_Response(password, ~v0)
+    ]
+
+rule PAKE_Resp_Send: 
+    [
+        PAKE_Resp_Begin(password), 
+        Fr(~v1), 
+        In(expv0)
+    ]
+    --[
+        Neq(expv0, DH_neutral)
+    ]->
+    [
+        Out(compute_generator(password)^~v1), 
+        PAKE_Resp_Success(password, expv0^~v1)
+    ]
+
+rule PAKE_Init_Finish: 
+    [
+        PAKE_Init_Await_Response(password, ~v0), 
+        In(expv1)
+    ]
+    --[
+        Neq(expv1, DH_neutral)
+    ]-> 
+    [
+        PAKE_Init_Success(password, expv1^~v0)
+    ]
+
+/* Secure channel */
+
+rule send_and_receive_OOB:
+	[Out_OOB(sender, receiver, m)]
+	--[]-> [In_OOB(sender, receiver, m)]
+
+/* Devices */
+rule Init: 
+    [] --[ OnlyOneInit() ]-> [ Init_Idle(), Resp_Idle() ]
+
+restriction OnlyOneInit:
+    "All #i #j. OnlyOneInit()@#i & OnlyOneInit()@#j ==> #i = #j"
+
+/* Stage 0 */
+rule Init_Send_Commit: 
+    [
+        Init_Idle(), 
+        In(<transcript, methods>),
+        Fr(~v0)
+    ]
+    --[
+        Init_Running(<transcript, methods>)
+    ]-> 
+    [
+        Out(commit(~v0)), 
+        Init_Wait_Nonce(transcript, methods, ~v0)
+    ]
+
+rule Resp_Send_Commit: 
+    [
+        Resp_Idle(), 
+        In(<transcript, methods>),
+        In(InitCommit), 
+        Fr(~v1)
+    ]
+    --[
+        Resp_Running(<transcript, methods>)
+    ]-> 
+    [
+        Out(commit(~v1)), 
+        Resp_Stage0_End(transcript, methods, ~v1, InitCommit)
+    ]
+
+rule Init_Receive_Commit: 
+    [
+        Init_Wait_Nonce(transcript, methods, ~v0),
+        In(RespCommit) 
+    ]
+    --> 
+    [
+        Init_Stage0_End(transcript, methods, ~v0, RespCommit) 
+    ]
+
+/* Stage 1 */
+
+/* Case: Numeric Comparison  */
+
+rule Init_Numeric_Comparison_Send_Nonce: 
+    [
+        Init_Stage0_End(transcript, 'NC', ~v0, RespCommit) 
+    ]
+    --> 
+    [
+        Out(~v0), 
+        Init_NC_Wait_Nonce(transcript, 'NC', ~v0, RespCommit)
+    ]
+
+rule Resp_Numeric_Comparison_Send_Nonce: 
+    [
+        Resp_Stage0_End(transcript, 'NC', ~v1, InitCommit),
+        In(~v0)
+    ] 
+    --[
+        Eq(commit(~v0), InitCommit)
+    ]-> 
+    [
+        Out(~v1), 
+        Out_OOB('Responder', 'User', <'Display', hash(<transcript, 'NC', ~v0, ~v1>)>), 
+        Resp_NC_Wait_User(transcript, 'NC', ~v0, ~v1)
+    ]
+
+rule Init_Numeric_Comparison_Receive_Nonce: 
+    [
+        Init_NC_Wait_Nonce(transcript, 'NC', ~v0, RespCommit),
+        In(~v1)
+    ]
+    --[
+        Eq(commit(~v1), RespCommit)
+    ]->
+    [
+        Out_OOB('Initiator', 'User', <'Display', hash(<transcript, 'NC', ~v0, ~v1>)>), 
+        Init_NC_Wait_User(transcript, 'NC', ~v0, ~v1)
+    ]
+
+rule Init_Numeric_Comparison_Receive_User_Confirmation:
+    [
+        Init_NC_Wait_User(transcript, 'NC', ~v0, ~v1),
+        In_OOB('User', 'Initiator', <'Pair', hash(<transcript, 'NC', ~v0, ~v1>)>)
+    ]
+    --[
+        Init_Success(<transcript, 'NC'>)
+    ]->
+    []
+
+rule Resp_Numeric_Comparison_Receive_User_Confirmation:
+    [
+        Resp_NC_Wait_User(transcript, 'NC', ~v0, ~v1),
+        In_OOB('User', 'Responder', <'Pair', hash(<transcript, 'NC', ~v0, ~v1>)>)
+    ]
+    --[
+        Resp_Success(<transcript, 'NC'>)
+    ]->
+    []
+
+/* Case Init PE Display & Resp PE Entry */
+
+rule Resp_PE0_Decommit: 
+    [
+        Resp_Stage0_End(transcript, 'PE0', ~v1, InitCommit)
+    ]
+    --> 
+    [
+        Out(~v1), 
+        Out_OOB('Responder', 'User', 'Numpad'), 
+        Resp_PE0_Awaiting_Passkey(transcript, 'PE0', ~v1, InitCommit)
+    ]
+
+rule Init_PE0_Receive_Nonce: 
+    let 
+        hash_of_transcript_v0_v1 = hash(<transcript, 'PE0', ~v0, ~v1>)
+    in 
+    [
+        Init_Stage0_End(transcript, 'PE0', ~v0, RespCommit),
+        In(~v1)
+    ]
+    --[
+        Eq(commit(~v1), RespCommit)
+    ]->
+    [
+        Out_OOB('Initiator', 'User', <'Display', hash_of_transcript_v0_v1>), 
+        PAKE_Init_Begin(hash_of_transcript_v0_v1), 
+        Init_PE0_Wait_User(transcript, 'PE0', ~v0, ~v1, hash_of_transcript_v0_v1)
+    ]
+
+rule Resp_PE0_Receive_User_And_Start_PAKE: 
+    [
+        Resp_PE0_Awaiting_Passkey(transcript, 'PE0', ~v1, InitCommit), 
+        In_OOB('User', 'Responder', <'Entry', hash_of_transcript_v0_v1>)
+    ]
+    --> 
+    [
+        PAKE_Resp_Begin(hash_of_transcript_v0_v1), 
+        Resp_PE0_Wait_Confirm(transcript, 'PE0', ~v1, InitCommit, hash_of_transcript_v0_v1)
+    ]
+
+// PAKE happens here in the protocol
+
+rule Resp_PE0_Receive_Confirm: 
+    [
+        Resp_PE0_Wait_Confirm(transcript, 'PE0', ~v1, InitCommit, hash_of_transcript_v0_v1), 
+        PAKE_Resp_Success(hash_of_transcript_v0_v1, shared_secret_key)
+    ]
+    -->
+    [
+        Out(senc(<transcript, 'PE0', 'responder to initiator'>, shared_secret_key)), 
+        Resp_PE0_Wait_Decommit(transcript, 'PE0', ~v1, InitCommit, hash_of_transcript_v0_v1)
+    ]
+
+rule Init_PE0_Send_Nonce: 
+    [
+        Init_PE0_Wait_User(transcript, 'PE0', ~v0, ~v1, hash_of_transcript_v0_v1), 
+        PAKE_Init_Success(hash_of_transcript_v0_v1, shared_secret_key), 
+        In(senc(<transcript, 'PE0', 'responder to initiator'>, shared_secret_key))
+    ]
+    --[
+        Init_Success(<transcript, 'PE0'>)
+    ]-> 
+    [
+        Out(~v0)
+    ]
+
+rule Resp_PE0_Receive_Decommit: 
+    [
+        Resp_PE0_Wait_Decommit(transcript, 'PE0', ~v1, InitCommit, hash_of_transcript_v0_v1), 
+        In(~v0)
+    ]
+    --[
+        Eq(commit(~v0), InitCommit), 
+        Eq(hash_of_transcript_v0_v1, hash(<transcript, 'PE0', ~v0, ~v1>)), 
+        Resp_Success(<transcript, 'PE0'>)
+    ]->
+    []
+
+// /* Case Init PE Entry & Resp PE Display */
+
+rule Init_PE1_Decommit: 
+    [
+        Init_Stage0_End(transcript, 'PE1', ~v0, RespCommit)
+    ]
+    --> 
+    [
+        Out(~v0), 
+        Out_OOB('Initiator', 'User', 'Numpad'), 
+        Init_PE1_Awaiting_Passkey(transcript, 'PE1', ~v0, RespCommit)
+    ]
+
+rule Resp_PE1_Receive_Nonce: 
+    let 
+        hash_of_transcript_v0_v1 = hash(<transcript, 'PE1', ~v0, ~v1>)
+    in 
+    [
+        Resp_Stage0_End(transcript, 'PE1', ~v1, InitCommit),
+        In(~v0)
+    ]
+    --[
+        Eq(commit(~v0), InitCommit)
+    ]->
+    [
+        Out_OOB('Responder', 'User', <'Display', hash_of_transcript_v0_v1>), 
+        PAKE_Init_Begin(hash_of_transcript_v0_v1), 
+        Resp_PE1_Wait_User(transcript, 'PE1', ~v0, ~v1, hash_of_transcript_v0_v1)
+    ]
+
+rule Init_PE1_Receive_User_And_Start_PAKE: 
+    [
+        Init_PE1_Awaiting_Passkey(transcript, 'PE1', ~v0, RespCommit), 
+        In_OOB('User', 'Initiator', <'Entry', hash_of_transcript_v0_v1>)
+    ]
+    --> 
+    [
+        PAKE_Resp_Begin(hash_of_transcript_v0_v1), 
+        Init_PE1_Wait_Confirm(transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1)
+    ]
+
+// PAKE happens here in the protocol
+
+rule Init_PE1_Receive_Confirm: 
+    [
+        Init_PE1_Wait_Confirm(transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1), 
+        PAKE_Resp_Success(hash_of_transcript_v0_v1, shared_secret_key)
+    ]
+    -->
+    [
+        Out(senc(<transcript, 'PE1', 'initiator to responder'>, shared_secret_key)), 
+        Init_PE1_Wait_Decommit(transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1)
+    ]
+
+rule Resp_PE1_Send_Nonce: 
+    [
+        Resp_PE1_Wait_User(transcript, 'PE1', ~v0, ~v1, hash_of_transcript_v0_v1), 
+        PAKE_Init_Success(hash_of_transcript_v0_v1, shared_secret_key), 
+        In(senc(<transcript, 'PE1', 'initiator to responder'>, shared_secret_key))
+    ]
+    --[
+        Resp_Success(<transcript, 'PE1'>)
+    ]-> 
+    [
+        Out(~v1)
+    ]
+
+rule Init_PE1_Receive_Decommit: 
+    [
+        Init_PE1_Wait_Decommit(transcript, 'PE1', ~v0, RespCommit, hash_of_transcript_v0_v1), 
+        In(~v1)
+    ]
+    --[
+        Eq(commit(~v1), RespCommit), 
+        Eq(hash_of_transcript_v0_v1, hash(<transcript, 'PE1', ~v0, ~v1>)), 
+        Init_Success(<transcript, 'PE1'>)
+    ]->
+    []
+
+/* Case Init PE Display & Resp PE Entry */
+
+/* TODO, I'm starting to think this is impossible while NC is active because the attacker can make the device receive a known number */
+
+/* User */
+rule User_NC [color=#9AFF9A]:
+    [
+        In_OOB('Initiator', 'User', <'Display', num>), 
+        In_OOB('Responder', 'User', <'Display', num>)
+    ] 
+    --> 
+    [
+        Out_OOB('User', 'Initiator', <'Pair', num>), 
+        Out_OOB('User', 'Responder', <'Pair', num>)
+    ]
+
+rule User_PE_InitToResp [color=#9AFF9A]: 
+    [
+        In_OOB('Initiator', 'User', <'Display', num>), 
+        In_OOB('Responder', 'User', 'Numpad') 
+    ] 
+    -->
+    [
+        Out_OOB('User', 'Initiator', <'Pair', num>), 
+        Out_OOB('User', 'Responder', <'Entry', num>)
+    ]
+
+rule User_PE_RespToInit [color=#9AFF9A]: 
+    [
+        In_OOB('Initiator', 'User', 'Numpad'),
+        In_OOB('Responder', 'User', <'Display', num>)
+    ] 
+    -->
+    [
+        Out_OOB('User', 'Initiator', <'Entry', num>), 
+        Out_OOB('User', 'Responder', <'Pair', num>)
+    ]
+
+/* Allow Responder to cancel / fail and restart */
+/* Adding these rules explode the ram requirements and makes the file no longer resolve :(
+Probably reasonable since I don't even understand how I would prove it with induction so it's a bit of a tall
+order to ask Tamarin to figure it out
+
+rule Cancel_Resp_Send_Commit: 
+    [
+        Resp_Stage0_End(transcript, methods, ~v1, InitCommit)
+    ]
+    --> 
+    [
+        Resp_Idle()
+    ]
+
+rule Cancel_Resp_Numeric_Comparison_Send_Nonce: 
+    [
+        Resp_NC_Wait_User(transcript, 'NC', ~v0, ~v1)
+    ]
+    -->
+    [
+        Resp_Idle()
+    ]
+*/
+
+/* Security properties */
+
+restriction Equality:
+    "All x y #i. Eq(x,y) @ i ==> x = y"
+
+restriction Inequality:
+    "All x #i. Neq(x,x) @ #i ==> F"
+
+/* All methods are executable */    
+lemma NC_Executable: 
+    exists-trace "Ex transcript. 
+        Ex #i. Init_Running(<transcript, 'NC'>) @ i & 
+        Ex #i. Resp_Running(<transcript, 'NC'>) @ i & 
+        Ex #i. Init_Success(<transcript, 'NC'>) @ i & 
+        Ex #i. Resp_Success(<transcript, 'NC'>) @ i"
+
+lemma PE0_Executable: 
+    exists-trace "Ex transcript. 
+        Ex #i. Init_Running(<transcript, 'PE0'>) @ i & 
+        Ex #i. Resp_Running(<transcript, 'PE0'>) @ i & 
+        Ex #i. Init_Success(<transcript, 'PE0'>) @ i & 
+        Ex #i. Resp_Success(<transcript, 'PE0'>) @ i"
+
+lemma PE1_Executable: 
+    exists-trace "Ex transcript. 
+        Ex #i. Init_Running(<transcript, 'PE1'>) @ i & 
+        Ex #i. Resp_Running(<transcript, 'PE1'>) @ i & 
+        Ex #i. Init_Success(<transcript, 'PE1'>) @ i & 
+        Ex #i. Resp_Success(<transcript, 'PE1'>) @ i"
+
+/* So we conclude that the standard executable lemma also holds */
+lemma Executable: 
+    exists-trace "Ex transcript method. 
+        Ex #i. Init_Running(<transcript, method>) @ i & 
+        Ex #i. Resp_Running(<transcript, method>) @ i & 
+        Ex #i. Init_Success(<transcript, method>) @ i & 
+        Ex #i. Resp_Success(<transcript, method>) @ i"
+
+/* We can now check that authentication holds, if one device finishes than the other device ran with some transcript */
+lemma Initiator_Injective_Authentication [reuse]: 
+    all-traces "
+      All transcript method #i. Init_Success(<transcript, method>) @ #i
+      ==>
+      (Ex #j. Resp_Running(<transcript, method>) @ #j & #j < #i)
+    "
+
+lemma Responder_Injective_Authentication [reuse]: 
+    all-traces "
+      All transcript method #i. Resp_Success(<transcript, method>) @ #i
+      ==>
+      (Ex #j. Init_Running(<transcript, method>) @ #j & #j < #i)
+    "
+
+/* We can also state the weaker lemma that asks if the adversary can break both the initiator and the responder in the same execution */
+lemma Two_Sided_Injective_Authentication: 
+    all-traces "
+        All transcript0 transcript1 method0 method1 #i0 #i1. 
+            Init_Success(<transcript0, method0>) @ #i0 & 
+            Resp_Success(<transcript1, method1>) @ #i1
+        ==>
+            (Ex #j. Resp_Running(<transcript0, method0>) @ #j & #j < #i0) | 
+            (Ex #j. Init_Running(<transcript1, method1>) @ #j & #j < #i1)
+    "
+
+end

@@ -626,8 +626,8 @@ lemma Two_Sided_Injective_Authentication:
             Init_Success(ridi, transcript0, method0) @ #i0 & 
             Resp_Success(ridr, transcript1, method1) @ #i1
         ==>
-            (Ex #j. Resp_Running(ridr, transcript0, method0) @ #j & #j < #i0) | 
-            (Ex #j. Init_Running(ridi, transcript1, method1) @ #j & #j < #i1)
+            (Ex rid #j. Resp_Running(rid, transcript0, method0) @ #j & #j < #i0) | 
+            (Ex rid #j. Init_Running(rid, transcript1, method1) @ #j & #j < #i1)
     "
 
 end

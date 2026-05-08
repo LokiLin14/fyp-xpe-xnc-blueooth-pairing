@@ -16,8 +16,6 @@ equations:
 
 
 
-
-
 restriction Equality:
   "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
   // safety formula
@@ -556,7 +554,7 @@ solve( Init_Success( ~ridi, transcript, method ) @ #i0 )
                        <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
                ) ▶₁ #i1 )
           case send_and_receive_OOB
-          by contradiction /* from formulas */
+          by contradiction
         qed
       next
         case send_and_receive_OOB_case_2
@@ -564,7 +562,7 @@ solve( Init_Success( ~ridi, transcript, method ) @ #i0 )
                        <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
                ) ▶₁ #i1 )
           case send_and_receive_OOB
-          by contradiction /* from formulas */
+          by contradiction
         qed
       qed
     next
@@ -576,7 +574,7 @@ solve( Init_Success( ~ridi, transcript, method ) @ #i0 )
                        <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
                ) ▶₁ #i1 )
           case send_and_receive_OOB
-          by contradiction /* from formulas */
+          by contradiction
         qed
       next
         case send_and_receive_OOB_case_2
@@ -584,7 +582,7 @@ solve( Init_Success( ~ridi, transcript, method ) @ #i0 )
                        <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
                ) ▶₁ #i1 )
           case send_and_receive_OOB
-          by contradiction /* from formulas */
+          by contradiction
         qed
       qed
     qed
@@ -608,7 +606,7 @@ next
       qed
     next
       case PAKE_Init_Active_Attack_Failure
-      by contradiction /* cyclic */
+      by contradiction
     next
       case PAKE_Init_Active_Attack_Success
       solve( In_OOB( <'Initiator', ~ridi>, 'User', <'Display', num>
@@ -683,7 +681,7 @@ solve( Init_Idle( ) ▶₀ #i0 )
   case Init
   solve( Init_Timer_Not_Elapased( ~ridi ) ▶₀ #i1 )
     case Init_Send_Commit
-    by contradiction /* from formulas */
+    by contradiction
   qed
 qed
 
@@ -1070,10 +1068,10 @@ solve( Init_Success( ridi, transcript, 'NC' ) @ #i0 )
     case Init_Send_Commit
     solve( Init_NC_Complete( ~rid, transcript, 'NC' ) ▶₁ #i0 )
       case Init_Numeric_Comparison_Receive_User_Confirmation_Again_case_1
-      by contradiction /* from formulas */
+      by contradiction
     next
       case Init_Numeric_Comparison_Receive_User_Confirmation_Again_case_2
-      by contradiction /* from formulas */
+      by contradiction
     qed
   qed
 qed
@@ -1096,10 +1094,10 @@ solve( (∃ ridr #j. (User_NC_Interaction( ridi, ridr ) @ #j))  ∥
          (User_PE_InitToResp_Interaction( ridi, ridr0 ) @ #i1) ∧
          (User_PE_InitToResp_Interaction( ridi, ridr1 ) @ #i2)) )
   case case_1
-  by contradiction /* from formulas */
+  by contradiction
 next
   case case_2
-  by contradiction /* from formulas */
+  by contradiction
 qed
 
 lemma Init_PE1_Success_Implies_Authenticated [reuse]:
@@ -1127,10 +1125,10 @@ solve( Init_Success( ridi, transcript, 'PE1' ) @ #i )
                      <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
              ) ▶₁ #vr.7 )
         case send_and_receive_OOB_case_1
-        by contradiction /* from formulas */
+        by contradiction
       next
         case send_and_receive_OOB_case_2
-        by contradiction /* from formulas */
+        by contradiction
       qed
     qed
   next
@@ -1141,10 +1139,10 @@ solve( Init_Success( ridi, transcript, 'PE1' ) @ #i )
                      <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
              ) ▶₁ #vr.6 )
         case send_and_receive_OOB_case_1
-        by contradiction /* from formulas */
+        by contradiction
       next
         case send_and_receive_OOB_case_2
-        by contradiction /* from formulas */
+        by contradiction
       qed
     qed
   next
@@ -1155,10 +1153,10 @@ solve( Init_Success( ridi, transcript, 'PE1' ) @ #i )
                      <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
              ) ▶₁ #vr.7 )
         case send_and_receive_OOB_case_1
-        by contradiction /* from formulas */
+        by contradiction
       next
         case send_and_receive_OOB_case_2
-        by contradiction /* from formulas */
+        by contradiction
       qed
     qed
   next
@@ -1169,24 +1167,24 @@ solve( Init_Success( ridi, transcript, 'PE1' ) @ #i )
                      <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
              ) ▶₁ #vr.6 )
         case send_and_receive_OOB_case_1
-        by contradiction /* from formulas */
+        by contradiction
       next
         case send_and_receive_OOB_case_2
-        by contradiction /* from formulas */
+        by contradiction
       qed
     qed
   next
     case Init_PE1_Receive_Confirm_case_05
-    by contradiction /* from formulas */
+    by contradiction
   next
     case Init_PE1_Receive_Confirm_case_06
-    by contradiction /* from formulas */
+    by contradiction
   next
     case Init_PE1_Receive_Confirm_case_07
-    by contradiction /* from formulas */
+    by contradiction
   next
     case Init_PE1_Receive_Confirm_case_08
-    by contradiction /* from formulas */
+    by contradiction
   next
     case Init_PE1_Receive_Confirm_case_09
     solve( In_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ) ▶₀ #vr.8 )
@@ -1195,10 +1193,10 @@ solve( Init_Success( ridi, transcript, 'PE1' ) @ #i )
                      <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
              ) ▶₁ #vr.8 )
         case send_and_receive_OOB_case_1
-        by contradiction /* from formulas */
+        by contradiction
       next
         case send_and_receive_OOB_case_2
-        by contradiction /* from formulas */
+        by contradiction
       qed
     qed
   next
@@ -1209,10 +1207,10 @@ solve( Init_Success( ridi, transcript, 'PE1' ) @ #i )
                      <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
              ) ▶₁ #vr.8 )
         case send_and_receive_OOB_case_1
-        by contradiction /* from formulas */
+        by contradiction
       next
         case send_and_receive_OOB_case_2
-        by contradiction /* from formulas */
+        by contradiction
       qed
     qed
   next
@@ -1223,10 +1221,10 @@ solve( Init_Success( ridi, transcript, 'PE1' ) @ #i )
                      <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
              ) ▶₁ #vr.7 )
         case send_and_receive_OOB_case_1
-        by contradiction /* from formulas */
+        by contradiction
       next
         case send_and_receive_OOB_case_2
-        by contradiction /* from formulas */
+        by contradiction
       qed
     qed
   next
@@ -1237,10 +1235,10 @@ solve( Init_Success( ridi, transcript, 'PE1' ) @ #i )
                      <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
              ) ▶₁ #vr.7 )
         case send_and_receive_OOB_case_1
-        by contradiction /* from formulas */
+        by contradiction
       next
         case send_and_receive_OOB_case_2
-        by contradiction /* from formulas */
+        by contradiction
       qed
     qed
   qed
@@ -1828,13 +1826,13 @@ guarded formula characterizing all counter-examples:
 simplify
 solve( Init_Success( ridi, transcript, method ) @ #i )
   case Init_Numeric_Comparison_Check_Timer
-  by contradiction /* from formulas */
+  by contradiction
 next
   case Init_PE0_Send_Nonce
-  by contradiction /* from formulas */
+  by contradiction
 next
   case Init_PE1_Receive_Decommit
-  by contradiction /* from formulas */
+  by contradiction
 qed
 
 lemma Initiator_Injective_Authentication [reuse]:
@@ -1859,10 +1857,10 @@ solve( (method = 'NC')  ∥ (method = 'PE0')  ∥ (method = 'PE1') )
            (User_PE_InitToResp_Interaction( ridi, ridr0 ) @ #i1) ∧
            (User_PE_InitToResp_Interaction( ridi, ridr1 ) @ #i2)) )
     case case_1
-    by contradiction /* from formulas */
+    by contradiction
   next
     case case_2
-    by contradiction /* from formulas */
+    by contradiction
   qed
 next
   case case_2
@@ -1893,7 +1891,7 @@ next
                                     InitCommit.1
                    ) ▶₀ #vr.6 )
               case Resp_Send_Commit_case_1
-              by contradiction /* cyclic */
+              by contradiction
             next
               case Resp_Send_Commit_case_2
               solve( In_OOB( <'Initiator', ~ridi>, 'User',
@@ -1904,29 +1902,29 @@ next
                   case send_and_receive_OOB
                   solve( Resp_Timer_Not_Elapased( ~ridr ) ▶₁ #vr.11 )
                     case Resp_Send_Commit_case_1
-                    by contradiction /* cyclic */
+                    by contradiction
                   next
                     case Resp_Send_Commit_case_2
-                    by contradiction /* cyclic */
+                    by contradiction
                   qed
                 qed
               qed
             qed
           next
             case PAKE_Init_Active_Attack_Failure
-            by contradiction /* cyclic */
+            by contradiction
           next
             case PAKE_Init_Active_Attack_Success
             solve( !KU( ~v1 ) @ #vk.5 )
               case Init_PE0_Send_Nonce
-              by contradiction /* cyclic */
+              by contradiction
             next
               case Resp_Numeric_Comparison_Send_Nonce
               solve( Resp_Stage0_End( ~ridr, transcript.2, 'PE0', ~v1.2,
                                       InitCommit.1
                      ) ▶₀ #vr.9 )
                 case Resp_Send_Commit
-                by contradiction /* cyclic */
+                by contradiction
               qed
             next
               case Resp_PE0_Decommit
@@ -1934,17 +1932,17 @@ next
                                       InitCommit.1
                      ) ▶₀ #vr.5 )
                 case Resp_Send_Commit_case_1
-                by contradiction /* cyclic */
+                by contradiction
               next
                 case Resp_Send_Commit_case_2
                 solve( Resp_Stage0_End( ~ridr, transcript.2, 'PE0', ~v1.2,
                                         InitCommit.2
                        ) ▶₀ #vr.9 )
                   case Resp_Send_Commit_case_1
-                  by contradiction /* cyclic */
+                  by contradiction
                 next
                   case Resp_Send_Commit_case_2
-                  by contradiction /* cyclic */
+                  by contradiction
                 qed
               qed
             next
@@ -1953,7 +1951,7 @@ next
                              <'Display', hash_of_transcript_v0_v1>
                      ) ▶₀ #vr.13 )
                 case send_and_receive_OOB
-                by contradiction /* cyclic */
+                by contradiction
               qed
             next
               case Resp_PE0_Receive_Confirm_case_2
@@ -1961,10 +1959,10 @@ next
                                       InitCommit.1
                      ) ▶₀ #vr.10 )
                 case Resp_Send_Commit_case_1
-                by contradiction /* cyclic */
+                by contradiction
               next
                 case Resp_Send_Commit_case_2
-                by contradiction /* cyclic */
+                by contradiction
               qed
             next
               case Resp_PE0_Receive_Confirm_case_3
@@ -1972,7 +1970,7 @@ next
                                       InitCommit.1
                      ) ▶₀ #vr.10 )
                 case Resp_Send_Commit
-                by contradiction /* cyclic */
+                by contradiction
               qed
             next
               case Resp_PE0_Receive_Confirm_case_4
@@ -1980,7 +1978,7 @@ next
                                       InitCommit.1
                      ) ▶₀ #vr.10 )
                 case Resp_Send_Commit
-                by contradiction /* cyclic */
+                by contradiction
               qed
             next
               case Resp_PE1_Send_Nonce_case_1
@@ -1988,7 +1986,7 @@ next
                                       InitCommit.1
                      ) ▶₀ #vr.11 )
                 case Resp_Send_Commit
-                by contradiction /* cyclic */
+                by contradiction
               qed
             next
               case Resp_PE1_Send_Nonce_case_2
@@ -1996,7 +1994,7 @@ next
                                       InitCommit.1
                      ) ▶₀ #vr.11 )
                 case Resp_Send_Commit
-                by contradiction /* cyclic */
+                by contradiction
               qed
             next
               case Resp_PE1_Send_Nonce_case_3
@@ -2004,7 +2002,7 @@ next
                                       InitCommit.1
                      ) ▶₀ #vr.11 )
                 case Resp_Send_Commit
-                by contradiction /* cyclic */
+                by contradiction
               qed
             next
               case fresh
@@ -2014,10 +2012,10 @@ next
                                         InitCommit.1
                        ) ▶₀ #vr.10 )
                   case Resp_Send_Commit_case_1
-                  by contradiction /* cyclic */
+                  by contradiction
                 next
                   case Resp_Send_Commit_case_2
-                  by contradiction /* cyclic */
+                  by contradiction
                 qed
               next
                 case Resp_PE0_Receive_Confirm_case_2
@@ -2025,10 +2023,10 @@ next
                                         InitCommit.1
                        ) ▶₀ #vr.10 )
                   case Resp_Send_Commit_case_1
-                  by contradiction /* cyclic */
+                  by contradiction
                 next
                   case Resp_Send_Commit_case_2
-                  by contradiction /* cyclic */
+                  by contradiction
                 qed
               next
                 case Resp_PE0_Receive_Confirm_case_3
@@ -2036,7 +2034,7 @@ next
                                         InitCommit.1
                        ) ▶₀ #vr.10 )
                   case Resp_Send_Commit
-                  by contradiction /* cyclic */
+                  by contradiction
                 qed
               next
                 case Resp_PE0_Receive_Confirm_case_4
@@ -2044,13 +2042,13 @@ next
                                         InitCommit.1
                        ) ▶₀ #vr.10 )
                   case Resp_Send_Commit
-                  by contradiction /* cyclic */
+                  by contradiction
                 qed
               next
                 case c_hash
                 solve( !KU( ~v0 ) @ #vk.12 )
                   case Init_PE0_Send_Nonce
-                  by contradiction /* cyclic */
+                  by contradiction
                 next
                   case Resp_PE0_Decommit
                   by solve( Resp_Stage0_End( ~rid.2, transcript.1, 'PE0', ~v0,
@@ -2062,10 +2060,10 @@ next
                                           InitCommit.1
                          ) ▶₀ #vr.10 )
                     case Resp_Send_Commit_case_1
-                    by contradiction /* cyclic */
+                    by contradiction
                   next
                     case Resp_Send_Commit_case_2
-                    by contradiction /* cyclic */
+                    by contradiction
                   qed
                 next
                   case Resp_PE0_Receive_Confirm_case_2
@@ -2073,10 +2071,10 @@ next
                                           InitCommit.1
                          ) ▶₀ #vr.10 )
                     case Resp_Send_Commit_case_1
-                    by contradiction /* cyclic */
+                    by contradiction
                   next
                     case Resp_Send_Commit_case_2
-                    by contradiction /* cyclic */
+                    by contradiction
                   qed
                 next
                   case Resp_PE0_Receive_Confirm_case_3
@@ -2084,7 +2082,7 @@ next
                                           InitCommit.1
                          ) ▶₀ #vr.10 )
                     case Resp_Send_Commit
-                    by contradiction /* cyclic */
+                    by contradiction
                   qed
                 next
                   case Resp_PE0_Receive_Confirm_case_4
@@ -2092,7 +2090,7 @@ next
                                           InitCommit.1
                          ) ▶₀ #vr.10 )
                     case Resp_Send_Commit
-                    by contradiction /* cyclic */
+                    by contradiction
                   qed
                 qed
               qed
@@ -2103,14 +2101,14 @@ next
                                     InitCommit.1
                    ) ▶₀ #vr.6 )
               case Resp_Send_Commit_case_1
-              by contradiction /* cyclic */
+              by contradiction
             next
               case Resp_Send_Commit_case_2
               solve( In_OOB( <'Initiator', ~ridi>, 'User',
                              <'Display', resp_password>
                      ) ▶₀ #vr.8 )
                 case send_and_receive_OOB
-                by contradiction /* from formulas */
+                by contradiction
               qed
             qed
           qed
@@ -2138,11 +2136,11 @@ next
                                         InitCommit.2
                        ) ▶₀ #vr.10 )
                   case Resp_Send_Commit
-                  by contradiction /* cyclic */
+                  by contradiction
                 qed
               next
                 case PAKE_Init_Active_Attack_Failure
-                by contradiction /* cyclic */
+                by contradiction
               next
                 case PAKE_Init_Active_Attack_Success
                 solve( !KU( senc(<transcript, 'PE0', 'responder to initiator'>,
@@ -2153,7 +2151,7 @@ next
                                           InitCommit.2
                          ) ▶₀ #vr.12 )
                     case Resp_Send_Commit
-                    by contradiction /* cyclic */
+                    by contradiction
                   qed
                 next
                   case Resp_PE0_Receive_Confirm_case_2
@@ -2161,7 +2159,7 @@ next
                                           InitCommit.2
                          ) ▶₀ #vr.12 )
                     case Resp_Send_Commit
-                    by contradiction /* cyclic */
+                    by contradiction
                   qed
                 next
                   case Resp_PE0_Receive_Confirm_case_3
@@ -2169,7 +2167,7 @@ next
                                           InitCommit.2
                          ) ▶₀ #vr.14 )
                     case Resp_Send_Commit
-                    by contradiction /* cyclic */
+                    by contradiction
                   qed
                 next
                   case Resp_PE0_Receive_Confirm_case_4
@@ -2177,7 +2175,7 @@ next
                                           InitCommit.2
                          ) ▶₀ #vr.14 )
                     case Resp_Send_Commit
-                    by contradiction /* cyclic */
+                    by contradiction
                   qed
                 next
                   case c_senc
@@ -2187,7 +2185,7 @@ next
                                    <'Display', hash_of_transcript_v0_v1>
                            ) ▶₀ #vr.17 )
                       case send_and_receive_OOB
-                      by contradiction /* cyclic */
+                      by contradiction
                     qed
                   next
                     case Resp_PE0_Receive_Confirm_case_2
@@ -2195,13 +2193,13 @@ next
                                             InitCommit.2
                            ) ▶₀ #vr.14 )
                       case Resp_Send_Commit
-                      by contradiction /* cyclic */
+                      by contradiction
                     qed
                   next
                     case c_hash
                     solve( !KU( ~v1 ) @ #vk.13 )
                       case Init_PE0_Send_Nonce
-                      by contradiction /* cyclic */
+                      by contradiction
                     next
                       case Resp_PE0_Decommit
                       solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v1,
@@ -2214,7 +2212,7 @@ next
                                                   InitCommit.2
                                  ) ▶₀ #vr.14 )
                             case Resp_Send_Commit
-                            by contradiction /* cyclic */
+                            by contradiction
                           qed
                         next
                           case Resp_PE0_Receive_Confirm_case_2
@@ -2222,13 +2220,13 @@ next
                                                   InitCommit.2
                                  ) ▶₀ #vr.14 )
                             case Resp_Send_Commit
-                            by contradiction /* cyclic */
+                            by contradiction
                           qed
                         next
                           case Resp_Send_Commit
                           solve( !KU( ~v0 ) @ #vk.18 )
                             case Init_PE0_Send_Nonce
-                            by contradiction /* cyclic */
+                            by contradiction
                           next
                             case Resp_PE0_Decommit
                             by solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v0,
@@ -2240,7 +2238,7 @@ next
                                                     InitCommit.2
                                    ) ▶₀ #vr.14 )
                               case Resp_Send_Commit
-                              by contradiction /* cyclic */
+                              by contradiction
                             qed
                           next
                             case Resp_PE0_Receive_Confirm_case_2
@@ -2248,14 +2246,14 @@ next
                                                     InitCommit.2
                                    ) ▶₀ #vr.14 )
                               case Resp_Send_Commit
-                              by contradiction /* cyclic */
+                              by contradiction
                             qed
                           qed
                         next
                           case c_commit
                           solve( !KU( ~v0 ) @ #vk.18 )
                             case Init_PE0_Send_Nonce
-                            by contradiction /* cyclic */
+                            by contradiction
                           next
                             case Resp_PE0_Decommit
                             by solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v0,
@@ -2267,7 +2265,7 @@ next
                                                     InitCommit.2
                                    ) ▶₀ #vr.14 )
                               case Resp_Send_Commit
-                              by contradiction /* cyclic */
+                              by contradiction
                             qed
                           next
                             case Resp_PE0_Receive_Confirm_case_2
@@ -2275,13 +2273,13 @@ next
                                                     InitCommit.2
                                    ) ▶₀ #vr.14 )
                               case Resp_Send_Commit
-                              by contradiction /* cyclic */
+                              by contradiction
                             qed
                           qed
                         qed
                       next
                         case Resp_Send_Commit_case_2
-                        by contradiction /* cyclic */
+                        by contradiction
                       qed
                     next
                       case Resp_PE0_Receive_Confirm_case_1
@@ -2289,7 +2287,7 @@ next
                                               InitCommit.2
                              ) ▶₀ #vr.14 )
                         case Resp_Send_Commit
-                        by contradiction /* cyclic */
+                        by contradiction
                       qed
                     next
                       case Resp_PE0_Receive_Confirm_case_2
@@ -2297,13 +2295,13 @@ next
                                               InitCommit.2
                              ) ▶₀ #vr.14 )
                         case Resp_Send_Commit
-                        by contradiction /* cyclic */
+                        by contradiction
                       qed
                     next
                       case fresh
                       solve( !KU( ~v0 ) @ #vk.18 )
                         case Init_PE0_Send_Nonce
-                        by contradiction /* cyclic */
+                        by contradiction
                       next
                         case Resp_PE0_Decommit
                         by solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v0,
@@ -2315,7 +2313,7 @@ next
                                                 InitCommit.2
                                ) ▶₀ #vr.14 )
                           case Resp_Send_Commit
-                          by contradiction /* cyclic */
+                          by contradiction
                         qed
                       next
                         case Resp_PE0_Receive_Confirm_case_2
@@ -2323,7 +2321,7 @@ next
                                                 InitCommit.2
                                ) ▶₀ #vr.14 )
                           case Resp_Send_Commit
-                          by contradiction /* cyclic */
+                          by contradiction
                         qed
                       qed
                     qed
@@ -2335,7 +2333,7 @@ next
                                         InitCommit.2
                        ) ▶₀ #vr.10 )
                   case Resp_Send_Commit
-                  by contradiction /* cyclic */
+                  by contradiction
                 qed
               qed
             qed
@@ -2343,7 +2341,7 @@ next
         qed
       next
         case Resp_Send_Commit_case_2
-        by contradiction /* cyclic */
+        by contradiction
       qed
     qed
   qed
@@ -2361,10 +2359,10 @@ next
                        <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
                ) ▶₁ #vr.7 )
           case send_and_receive_OOB_case_1
-          by contradiction /* from formulas */
+          by contradiction
         next
           case send_and_receive_OOB_case_2
-          by contradiction /* from formulas */
+          by contradiction
         qed
       qed
     next
@@ -2375,10 +2373,10 @@ next
                        <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
                ) ▶₁ #vr.6 )
           case send_and_receive_OOB_case_1
-          by contradiction /* from formulas */
+          by contradiction
         next
           case send_and_receive_OOB_case_2
-          by contradiction /* from formulas */
+          by contradiction
         qed
       qed
     next
@@ -2387,10 +2385,10 @@ next
                      <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
              ) ▶₁ #vr.7 )
         case send_and_receive_OOB_case_1
-        by contradiction /* from formulas */
+        by contradiction
       next
         case send_and_receive_OOB_case_2
-        by contradiction /* from formulas */
+        by contradiction
       qed
     next
       case Init_PE1_Receive_Confirm_case_04
@@ -2398,23 +2396,23 @@ next
                      <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
              ) ▶₁ #vr.6 )
         case send_and_receive_OOB_case_1
-        by contradiction /* from formulas */
+        by contradiction
       next
         case send_and_receive_OOB_case_2
-        by contradiction /* from formulas */
+        by contradiction
       qed
     next
       case Init_PE1_Receive_Confirm_case_05
-      by contradiction /* from formulas */
+      by contradiction
     next
       case Init_PE1_Receive_Confirm_case_06
-      by contradiction /* from formulas */
+      by contradiction
     next
       case Init_PE1_Receive_Confirm_case_07
-      by contradiction /* from formulas */
+      by contradiction
     next
       case Init_PE1_Receive_Confirm_case_08
-      by contradiction /* from formulas */
+      by contradiction
     next
       case Init_PE1_Receive_Confirm_case_09
       solve( In_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ) ▶₀ #vr.8 )
@@ -2423,10 +2421,10 @@ next
                        <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
                ) ▶₁ #vr.8 )
           case send_and_receive_OOB_case_1
-          by contradiction /* from formulas */
+          by contradiction
         next
           case send_and_receive_OOB_case_2
-          by contradiction /* from formulas */
+          by contradiction
         qed
       qed
     next
@@ -2437,10 +2435,10 @@ next
                        <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
                ) ▶₁ #vr.8 )
           case send_and_receive_OOB_case_1
-          by contradiction /* from formulas */
+          by contradiction
         next
           case send_and_receive_OOB_case_2
-          by contradiction /* from formulas */
+          by contradiction
         qed
       qed
     next
@@ -2451,10 +2449,10 @@ next
                        <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
                ) ▶₁ #vr.7 )
           case send_and_receive_OOB_case_1
-          by contradiction /* from formulas */
+          by contradiction
         next
           case send_and_receive_OOB_case_2
-          by contradiction /* from formulas */
+          by contradiction
         qed
       qed
     next
@@ -2465,10 +2463,10 @@ next
                        <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
                ) ▶₁ #vr.7 )
           case send_and_receive_OOB_case_1
-          by contradiction /* from formulas */
+          by contradiction
         next
           case send_and_receive_OOB_case_2
-          by contradiction /* from formulas */
+          by contradiction
         qed
       qed
     qed
@@ -2491,7 +2489,513 @@ guarded formula characterizing all counter-examples:
   ∀ ridi.1 #j.
    (Init_Running( ridi.1, transcript, method ) @ #j) ⇒ ¬(#j < #i0)"
 */
-by sorry
+simplify
+solve( Resp_Success( ~ridr, transcript, method ) @ #i0 )
+  case Resp_Numeric_Comparison_Receive_User_Confirmation_Again
+  solve( Resp_NC_Wait_User1( ~ridr, transcript, 'NC', ~v0, ~v1
+         ) ▶₀ #i0 )
+    case Resp_Numeric_Comparison_Receive_User_Confirmation_case_1
+    solve( In_OOB( 'User', <'Responder', ~ridr>,
+                   <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+           ) ▶₁ #i0 )
+      case send_and_receive_OOB_case_1
+      solve( In_OOB( <'Initiator', ~ridi>, 'User', <'Display', num>
+             ) ▶₀ #i1 )
+        case send_and_receive_OOB_case_1
+        solve( In_OOB( <'Responder', ~ridr>, 'User',
+                       <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+               ) ▶₁ #i1 )
+          case send_and_receive_OOB
+          by contradiction
+        qed
+      next
+        case send_and_receive_OOB_case_2
+        solve( In_OOB( <'Responder', ~ridr>, 'User',
+                       <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '1'>)>
+               ) ▶₁ #i1 )
+          case send_and_receive_OOB
+          by contradiction
+        qed
+      next
+        case send_and_receive_OOB_case_3
+        by solve( In_OOB( <'Responder', ~ridr>, 'User',
+                          <'Display', hash(<transcript.1, 'PE0', ~v0.1, ~v1.1>)>
+                  ) ▶₁ #i1 )
+      qed
+    next
+      case send_and_receive_OOB_case_2
+      solve( In_OOB( 'User', <'Responder', ~ridr>,
+                     <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+             ) ▶₁ #vr )
+        case send_and_receive_OOB_case_1
+        solve( In_OOB( <'Responder', ~ridr>, 'User', <'Display', num>
+               ) ▶₁ #i1 )
+          case send_and_receive_OOB_case_1
+          solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                         <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                 ) ▶₀ #i1 )
+            case send_and_receive_OOB
+            by contradiction
+          qed
+        next
+          case send_and_receive_OOB_case_2
+          solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                         <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                 ) ▶₀ #i1 )
+            case send_and_receive_OOB
+            by contradiction
+          qed
+        qed
+      next
+        case send_and_receive_OOB_case_2
+        solve( In_OOB( <'Initiator', ~ridi>, 'User', <'Display', num>
+               ) ▶₀ #i1 )
+          case send_and_receive_OOB_case_1
+          solve( In_OOB( <'Responder', ~ridr>, 'User',
+                         <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                 ) ▶₁ #i1 )
+            case send_and_receive_OOB
+            by contradiction
+          qed
+        next
+          case send_and_receive_OOB_case_2
+          solve( In_OOB( <'Responder', ~ridr>, 'User',
+                         <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '1'>)>
+                 ) ▶₁ #i1 )
+            case send_and_receive_OOB
+            by contradiction
+          qed
+        next
+          case send_and_receive_OOB_case_3
+          by solve( In_OOB( <'Responder', ~ridr>, 'User',
+                            <'Display', hash(<transcript.1, 'PE0', ~v0.1, ~v1.1>)>
+                    ) ▶₁ #i1 )
+        qed
+      qed
+    qed
+  next
+    case Resp_Numeric_Comparison_Receive_User_Confirmation_case_2
+    solve( In_OOB( <'Initiator', ~ridi>, 'User', <'Display', num>
+           ) ▶₀ #i1 )
+      case send_and_receive_OOB_case_1
+      solve( In_OOB( <'Responder', ~ridr>, 'User',
+                     <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+             ) ▶₁ #i1 )
+        case send_and_receive_OOB
+        by contradiction
+      qed
+    next
+      case send_and_receive_OOB_case_2
+      solve( In_OOB( <'Responder', ~ridr>, 'User',
+                     <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '1'>)>
+             ) ▶₁ #i1 )
+        case send_and_receive_OOB
+        by contradiction
+      qed
+    next
+      case send_and_receive_OOB_case_3
+      by solve( In_OOB( <'Responder', ~ridr>, 'User',
+                        <'Display', hash(<transcript.1, 'PE0', ~v0.1, ~v1.1>)>
+                ) ▶₁ #i1 )
+    qed
+  qed
+next
+  case Resp_PE0_Receive_Decommit
+  solve( In_OOB( <'Initiator', ~ridi>, 'User', <'Display', num>
+         ) ▶₀ #i1 )
+    case send_and_receive_OOB_case_1
+    solve( In_OOB( <'Responder', ~ridr>, 'User',
+                   <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+           ) ▶₁ #i1 )
+      case send_and_receive_OOB_case_1
+      solve( Resp_PE0_Wait_Decommit( ~ridr, transcript, 'PE0', ~v1,
+                                     commit(~v0), hash(<transcript, 'PE0', ~v0, ~v1>)
+             ) ▶₀ #i0 )
+        case Resp_PE0_Receive_Confirm_case_1
+        by solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                          <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                  ) ▶₀ #vr.15 )
+      next
+        case Resp_PE0_Receive_Confirm_case_2
+        by solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                          <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                  ) ▶₀ #vr.15 )
+      next
+        case Resp_PE0_Receive_Confirm_case_3
+        by solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                          <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                  ) ▶₀ #vr.16 )
+      qed
+    next
+      case send_and_receive_OOB_case_2
+      solve( Resp_Timer_Not_Elapased( ~ridr.1 ) ▶₁ #vr.10 )
+        case Resp_Send_Commit_case_1
+        solve( Resp_Stage0_End( ~ridr.1, transcript.2, 'PE0', ~v1.2,
+                                InitCommit
+               ) ▶₀ #vr.11 )
+          case Resp_Send_Commit
+          solve( Resp_PE0_Wait_Decommit( ~ridr, transcript, 'PE0', ~v1,
+                                         commit(~v0), hash(<transcript, 'PE0', ~v0, ~v1>)
+                 ) ▶₀ #i0 )
+            case Resp_PE0_Receive_Confirm_case_1
+            by solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                              <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                      ) ▶₀ #vr.19 )
+          next
+            case Resp_PE0_Receive_Confirm_case_2
+            by solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                              <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                      ) ▶₀ #vr.19 )
+          qed
+        qed
+      next
+        case Resp_Send_Commit_case_2
+        by contradiction
+      qed
+    qed
+  next
+    case send_and_receive_OOB_case_2
+    solve( In_OOB( <'Responder', ~ridr>, 'User',
+                   <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '1'>)>
+           ) ▶₁ #i1 )
+      case send_and_receive_OOB_case_1
+      solve( In_OOB( 'User', <'Initiator', ~ridi>,
+                     <'Pair', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+             ) ▶₁ #vr.1 )
+        case send_and_receive_OOB_case_1
+        solve( In_OOB( 'User', <'Responder', ~ridr>,
+                       <'Pair', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+               ) ▶₁ #vr.8 )
+          case send_and_receive_OOB_case_1
+          solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                         <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                 ) ▶₀ #vr.12 )
+            case send_and_receive_OOB
+            solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                           <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                   ) ▶₁ #vr.12 )
+              case send_and_receive_OOB
+              solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                             <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                     ) ▶₀ #vr.14 )
+                case send_and_receive_OOB
+                solve( Resp_PE0_Wait_Decommit( ~ridr, transcript, 'PE0', ~v1,
+                                               commit(~v0), hash(<transcript, 'PE0', ~v0, ~v1>)
+                       ) ▶₀ #i0 )
+                  case Resp_PE0_Receive_Confirm_case_1
+                  by solve( Resp_Stage0_End( ~ridr, transcript, 'PE0', ~v1,
+                                             commit(~v0)
+                            ) ▶₀ #vr.19 )
+                next
+                  case Resp_PE0_Receive_Confirm_case_2
+                  by solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                                    <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                            ) ▶₀ #vr.22 )
+                next
+                  case Resp_PE0_Receive_Confirm_case_3
+                  by solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                                    <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                            ) ▶₀ #vr.23 )
+                qed
+              qed
+            qed
+          qed
+        next
+          case send_and_receive_OOB_case_2
+          solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                         <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                 ) ▶₀ #vr.12 )
+            case send_and_receive_OOB
+            solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                           <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                   ) ▶₁ #vr.12 )
+              case send_and_receive_OOB
+              by solve( In_OOB( <'Responder', ~ridr>, 'User',
+                                <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                        ) ▶₁ #vr.14 )
+            qed
+          qed
+        qed
+      next
+        case send_and_receive_OOB_case_2
+        solve( In_OOB( 'User', <'Responder', ~ridr>,
+                       <'Pair', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+               ) ▶₁ #vr.8 )
+          case send_and_receive_OOB_case_1
+          solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                         <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                 ) ▶₀ #vr.12 )
+            case send_and_receive_OOB
+            solve( In_OOB( <'Responder', ~ridr.1>, 'User', 'Numpad'
+                   ) ▶₁ #vr.12 )
+              case send_and_receive_OOB
+              by solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                                <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                        ) ▶₀ #vr.14 )
+            qed
+          qed
+        next
+          case send_and_receive_OOB_case_2
+          solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                         <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                 ) ▶₀ #vr.12 )
+            case send_and_receive_OOB
+            solve( Resp_PE0_Wait_Decommit( ~ridr, transcript, 'PE0', ~v1,
+                                           commit(~v0), hash(<transcript, 'PE0', ~v0, ~v1>)
+                   ) ▶₀ #i0 )
+              case Resp_PE0_Receive_Confirm_case_1
+              solve( In_OOB( <'Responder', ~ridr.1>, 'User', 'Numpad'
+                     ) ▶₁ #vr.12 )
+                case send_and_receive_OOB
+                by solve( In_OOB( <'Initiator', ~ridi.1>, 'User', 'Numpad'
+                          ) ▶₀ #vr.14 )
+              qed
+            next
+              case Resp_PE0_Receive_Confirm_case_2
+              by solve( In_OOB( <'Initiator', ~ridi.1>, 'User', 'Numpad'
+                        ) ▶₀ #vr.14 )
+            next
+              case Resp_PE0_Receive_Confirm_case_3
+              solve( In_OOB( <'Responder', ~ridr.1>, 'User', 'Numpad'
+                     ) ▶₁ #vr.12 )
+                case send_and_receive_OOB
+                by solve( In_OOB( <'Initiator', ~ridi.1>, 'User', 'Numpad'
+                          ) ▶₀ #vr.14 )
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case send_and_receive_OOB_case_2
+      solve( In_OOB( 'User', <'Initiator', ~ridi>,
+                     <'Pair', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+             ) ▶₁ #vr.1 )
+        case send_and_receive_OOB_case_1
+        solve( In_OOB( 'User', <'Responder', ~ridr>,
+                       <'Pair', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+               ) ▶₁ #vr.8 )
+          case send_and_receive_OOB_case_1
+          solve( Resp_Timer_Not_Elapased( ~ridr.1 ) ▶₁ #vr.12 )
+            case Resp_Send_Commit_case_1
+            solve( Resp_Stage0_End( ~ridr.1, transcript.2, 'PE0', ~v1.2,
+                                    InitCommit
+                   ) ▶₀ #vr.13 )
+              case Resp_Send_Commit
+              solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                             <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                     ) ▶₀ #vr.15 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr.2>, 'User',
+                               <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                       ) ▶₁ #vr.15 )
+                  case send_and_receive_OOB
+                  solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                                 <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                         ) ▶₀ #vr.17 )
+                    case send_and_receive_OOB
+                    solve( Resp_PE0_Wait_Decommit( ~ridr, transcript, 'PE0', ~v1,
+                                                   commit(~v0), hash(<transcript, 'PE0', ~v0, ~v1>)
+                           ) ▶₀ #i0 )
+                      case Resp_PE0_Receive_Confirm_case_1
+                      by solve( Resp_Stage0_End( ~ridr, transcript, 'PE0', ~v1,
+                                                 commit(~v0)
+                                ) ▶₀ #vr.23 )
+                    next
+                      case Resp_PE0_Receive_Confirm_case_2
+                      by solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                                        <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                                ) ▶₀ #vr.26 )
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          next
+            case Resp_Send_Commit_case_2
+            by contradiction
+          qed
+        next
+          case send_and_receive_OOB_case_2
+          solve( Resp_PE0_Wait_Decommit( ~ridr, transcript, 'PE0', ~v1,
+                                         commit(~v0), hash(<transcript, 'PE0', ~v0, ~v1>)
+                 ) ▶₀ #i0 )
+            case Resp_PE0_Receive_Confirm_case_1
+            solve( Resp_Timer_Not_Elapased( ~ridr.1 ) ▶₁ #vr.12 )
+              case Resp_Send_Commit_case_1
+              solve( Resp_Stage0_End( ~ridr.1, transcript.2, 'PE0', ~v1.2,
+                                      InitCommit
+                     ) ▶₀ #vr.13 )
+                case Resp_Send_Commit
+                solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                               <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                       ) ▶₀ #vr.15 )
+                  case send_and_receive_OOB
+                  solve( In_OOB( <'Responder', ~ridr.2>, 'User',
+                                 <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                         ) ▶₁ #vr.15 )
+                    case send_and_receive_OOB
+                    by solve( In_OOB( <'Initiator', ~ridi.1>, 'User', 'Numpad'
+                              ) ▶₀ #vr.17 )
+                  qed
+                qed
+              qed
+            next
+              case Resp_Send_Commit_case_2
+              by contradiction
+            qed
+          next
+            case Resp_PE0_Receive_Confirm_case_2
+            solve( Resp_Stage0_End( ~ridr.1, transcript.2, 'PE0', ~v1.2,
+                                    InitCommit
+                   ) ▶₀ #vr.13 )
+              case Resp_Send_Commit
+              solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                             <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                     ) ▶₀ #vr.15 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr.2>, 'User',
+                               <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                       ) ▶₁ #vr.15 )
+                  case send_and_receive_OOB
+                  by solve( In_OOB( <'Initiator', ~ridi.1>, 'User', 'Numpad'
+                            ) ▶₀ #vr.17 )
+                qed
+              qed
+            qed
+          next
+            case Resp_PE0_Receive_Confirm_case_3
+            solve( Resp_Timer_Not_Elapased( ~ridr.1 ) ▶₁ #vr.12 )
+              case Resp_Send_Commit_case_1
+              by solve( Resp_Stage0_End( ~rid, transcript.2, 'PE0', ~v1.2,
+                                         InitCommit
+                        ) ▶₀ #vr.13 )
+            next
+              case Resp_Send_Commit_case_2
+              by contradiction
+            qed
+          qed
+        qed
+      next
+        case send_and_receive_OOB_case_2
+        solve( In_OOB( 'User', <'Responder', ~ridr>,
+                       <'Pair', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+               ) ▶₁ #vr.8 )
+          case send_and_receive_OOB_case_1
+          solve( Resp_Timer_Not_Elapased( ~ridr.1 ) ▶₁ #vr.12 )
+            case Resp_Send_Commit_case_1
+            solve( Resp_Stage0_End( ~ridr.1, transcript.2, 'PE0', ~v1.2,
+                                    InitCommit
+                   ) ▶₀ #vr.13 )
+              case Resp_Send_Commit
+              solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                             <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                     ) ▶₀ #vr.15 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr.2>, 'User', 'Numpad'
+                       ) ▶₁ #vr.15 )
+                  case send_and_receive_OOB
+                  by solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                                    <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                            ) ▶₀ #vr.17 )
+                qed
+              qed
+            qed
+          next
+            case Resp_Send_Commit_case_2
+            by contradiction
+          qed
+        next
+          case send_and_receive_OOB_case_2
+          solve( Resp_Timer_Not_Elapased( ~ridr.1 ) ▶₁ #vr.12 )
+            case Resp_Send_Commit_case_1
+            solve( Resp_Stage0_End( ~ridr.1, transcript.2, 'PE0', ~v1.2,
+                                    InitCommit
+                   ) ▶₀ #vr.13 )
+              case Resp_Send_Commit
+              solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                             <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                     ) ▶₀ #vr.15 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr.2>, 'User', 'Numpad'
+                       ) ▶₁ #vr.15 )
+                  case send_and_receive_OOB
+                  by solve( In_OOB( <'Initiator', ~ridi.1>, 'User', 'Numpad'
+                            ) ▶₀ #vr.17 )
+                qed
+              qed
+            qed
+          next
+            case Resp_Send_Commit_case_2
+            by contradiction
+          qed
+        qed
+      qed
+    qed
+  next
+    case send_and_receive_OOB_case_3
+    by solve( In_OOB( <'Responder', ~ridr>, 'User',
+                      <'Display', hash(<transcript.1, 'PE0', ~v0.1, ~v1.1>)>
+              ) ▶₁ #i1 )
+  qed
+next
+  case Resp_PE1_Send_Nonce
+  solve( In_OOB( <'Initiator', ~ridi>, 'User', <'Display', num>
+         ) ▶₀ #i1 )
+    case send_and_receive_OOB_case_1
+    solve( In_OOB( <'Responder', ~ridr>, 'User',
+                   <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+           ) ▶₁ #i1 )
+      case send_and_receive_OOB_case_1
+      by solve( Resp_PE1_Wait_User( ~ridr, transcript, 'PE1', ~v0, ~v1,
+                                    hash_of_transcript_v0_v1
+                ) ▶₀ #i0 )
+    next
+      case send_and_receive_OOB_case_2
+      by solve( Resp_PE1_Wait_User( ~ridr, transcript, 'PE1', ~v0, ~v1,
+                                    hash_of_transcript_v0_v1
+                ) ▶₀ #i0 )
+    qed
+  next
+    case send_and_receive_OOB_case_2
+    solve( Resp_PE1_Wait_User( ~ridr, transcript, 'PE1', ~v0, ~v1,
+                               hash_of_transcript_v0_v1
+           ) ▶₀ #i0 )
+      case Resp_PE1_Receive_Nonce_case_1
+      solve( PAKE_Init_Success( hash(<transcript, 'PE1', ~v0, ~v1>),
+                                shared_secret_key
+             ) ▶₁ #i0 )
+        case PAKE_Equal_Password
+        by solve( In_OOB( <'Responder', ~ridr>, 'User',
+                          <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '1'>)>
+                  ) ▶₁ #i1 )
+      next
+        case PAKE_Init_Active_Attack_Failure
+        by contradiction
+      next
+        case PAKE_Init_Active_Attack_Success
+        by solve( In_OOB( <'Responder', ~ridr>, 'User',
+                          <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '1'>)>
+                  ) ▶₁ #i1 )
+      next
+        case PAKE_Unequal_Passwords
+        by solve( In_OOB( <'Responder', ~ridr>, 'User',
+                          <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '1'>)>
+                  ) ▶₁ #i1 )
+      qed
+    next
+      case Resp_PE1_Receive_Nonce_case_2
+      by solve( In_OOB( <'Responder', ~ridr>, 'User',
+                        <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '1'>)>
+                ) ▶₁ #i1 )
+    qed
+  next
+    case send_and_receive_OOB_case_3
+    by solve( In_OOB( <'Responder', ~ridr>, 'User',
+                      <'Display', hash(<transcript.1, 'PE0', ~v0.1, ~v1.1>)>
+              ) ▶₁ #i1 )
+  qed
+qed
 
 lemma NC_Executable:
   exists-trace
@@ -2558,29 +3062,899 @@ guarded formula characterizing all counter-examples:
   ∀ ridi #j.
    (Init_Running( ridi, transcript, method ) @ #j) ⇒ ¬(#j < #i)"
 */
-by sorry
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  simplify
+  solve( (last(#i))  ∥
+         (∃ ridi #j.
+           (Init_Running( ridi, transcript, method ) @ #j)
+          ∧
+           (¬(last(#j))) ∧ (#j < #i)) )
+    case case_1
+    solve( Resp_Success( ridr, transcript, method ) @ #i )
+      case Resp_Numeric_Comparison_Receive_User_Confirmation_Again
+      solve( In_OOB( 'User', <'Responder', ~rid>,
+                     <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+             ) ▶₁ #i )
+        case send_and_receive_OOB_case_1
+        by contradiction
+      next
+        case send_and_receive_OOB_case_2
+        solve( In_OOB( <'Initiator', ~ridi>, 'User', 'Numpad' ) ▶₀ #vr.1 )
+          case send_and_receive_OOB
+          solve( In_OOB( <'Responder', ~rid>, 'User',
+                         <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                 ) ▶₁ #vr.1 )
+            case send_and_receive_OOB_case_1
+            solve( Resp_NC_Wait_User1( ~rid, transcript, 'NC', ~v0, ~v1
+                   ) ▶₀ #i )
+              case Resp_Numeric_Comparison_Receive_User_Confirmation
+              solve( In_OOB( 'User', <'Responder', ~rid>,
+                             <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                     ) ▶₁ #vr.8 )
+                case send_and_receive_OOB_case_1
+                by contradiction
+              next
+                case send_and_receive_OOB_case_2
+                by solve( In_OOB( <'Initiator', ~ridi.1>, 'User', 'Numpad'
+                          ) ▶₀ #vr.12 )
+              qed
+            qed
+          next
+            case send_and_receive_OOB_case_2
+            solve( In_OOB( 'User', <'Responder', ~rid>,
+                           <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                   ) ▶₁ #vr.8 )
+              case send_and_receive_OOB_case_1
+              by contradiction
+            next
+              case send_and_receive_OOB_case_2
+              solve( Resp_Timer_Not_Elapased( ~ridr ) ▶₁ #vr.12 )
+                case Resp_Send_Commit_case_1
+                solve( Resp_Stage0_End( ~ridr, transcript.2, 'PE0', ~v1.1,
+                                        InitCommit
+                       ) ▶₀ #vr.13 )
+                  case Resp_Send_Commit
+                  by solve( In_OOB( <'Initiator', ~ridi.1>, 'User', 'Numpad'
+                            ) ▶₀ #vr.15 )
+                qed
+              next
+                case Resp_Send_Commit_case_2
+                by contradiction
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case Resp_PE0_Receive_Decommit
+      solve( Resp_PE0_Wait_Decommit( ~rid, transcript, 'PE0', ~v1,
+                                     commit(~v0), hash(<transcript, 'PE0', ~v0, ~v1>)
+             ) ▶₀ #i )
+        case Resp_PE0_Receive_Confirm_case_01
+        solve( Resp_Stage0_End( ~rid, transcript, 'PE0', ~v1, commit(~v0)
+               ) ▶₀ #vr.3 )
+          case Resp_Send_Commit_case_1
+          solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                         <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                 ) ▶₀ #vr.6 )
+            case send_and_receive_OOB
+            by contradiction
+          qed
+        next
+          case Resp_Send_Commit_case_2
+          solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                         <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                 ) ▶₀ #vr.6 )
+            case send_and_receive_OOB
+            by contradiction
+          qed
+        qed
+      next
+        case Resp_PE0_Receive_Confirm_case_02
+        by solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                          <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                  ) ▶₀ #vr.6 )
+      next
+        case Resp_PE0_Receive_Confirm_case_03
+        solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                       <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+               ) ▶₀ #vr.6 )
+          case send_and_receive_OOB
+          by contradiction
+        qed
+      next
+        case Resp_PE0_Receive_Confirm_case_04
+        by solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                          <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                  ) ▶₀ #vr.6 )
+      next
+        case Resp_PE0_Receive_Confirm_case_05
+        by contradiction
+      next
+        case Resp_PE0_Receive_Confirm_case_06
+        solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                       <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+               ) ▶₀ #vr.7 )
+          case send_and_receive_OOB
+          by contradiction
+        qed
+      next
+        case Resp_PE0_Receive_Confirm_case_07
+        solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                       <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+               ) ▶₀ #vr.7 )
+          case send_and_receive_OOB
+          by contradiction
+        qed
+      next
+        case Resp_PE0_Receive_Confirm_case_08
+        solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                       <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+               ) ▶₀ #vr.7 )
+          case send_and_receive_OOB
+          by contradiction
+        qed
+      next
+        case Resp_PE0_Receive_Confirm_case_09
+        by solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                          <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                  ) ▶₀ #vr.7 )
+      next
+        case Resp_PE0_Receive_Confirm_case_10
+        by solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                          <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                  ) ▶₀ #vr.7 )
+      qed
+    next
+      case Resp_PE1_Send_Nonce
+      solve( Resp_PE1_Wait_User( ~rid, transcript, 'PE1', ~v0, ~v1,
+                                 hash_of_transcript_v0_v1
+             ) ▶₀ #i )
+        case Resp_PE1_Receive_Nonce_case_1
+        solve( PAKE_Init_Success( hash(<transcript, 'PE1', ~v0, ~v1>),
+                                  shared_secret_key
+               ) ▶₁ #i )
+          case PAKE_Equal_Password_case_1
+          solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                  InitCommit
+                 ) ▶₀ #vr.5 )
+            case Resp_Send_Commit
+            by solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                              <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
+                      ) ▶₀ #vr.7 )
+          qed
+        next
+          case PAKE_Equal_Password_case_2
+          solve( In_OOB( <'Initiator', ~rid.1>, 'User', 'Numpad' ) ▶₀ #vr.8 )
+            case send_and_receive_OOB
+            solve( In_OOB( <'Responder', ~ridr>, 'User',
+                           <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
+                   ) ▶₁ #vr.8 )
+              case send_and_receive_OOB
+              solve( !KU( senc(<transcript, 'PE1', 'initiator to responder'>, ~n)
+                     ) @ #vk )
+                case Init_PE1_Receive_Confirm_case_1
+                by contradiction
+              next
+                case Init_PE1_Receive_Confirm_case_2
+                by contradiction
+              next
+                case Resp_PE0_Receive_Confirm_case_1
+                solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v1.1,
+                                        InitCommit
+                       ) ▶₀ #vr.17 )
+                  case Resp_Send_Commit
+                  by contradiction
+                qed
+              next
+                case Resp_PE0_Receive_Confirm_case_2
+                solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v1.1,
+                                        InitCommit
+                       ) ▶₀ #vr.17 )
+                  case Resp_Send_Commit
+                  by contradiction
+                qed
+              next
+                case Resp_PE0_Receive_Confirm_case_3
+                by solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v1.1,
+                                           InitCommit
+                          ) ▶₀ #vr.17 )
+              next
+                case Resp_PE0_Receive_Confirm_case_4
+                solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v1.1,
+                                        InitCommit
+                       ) ▶₀ #vr.16 )
+                  case Resp_Send_Commit
+                  by contradiction
+                qed
+              next
+                case Resp_PE0_Receive_Confirm_case_5
+                by solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v1.1,
+                                           InitCommit
+                          ) ▶₀ #vr.17 )
+              next
+                case c_senc
+                solve( !KU( ~n ) @ #vk.11 )
+                  case Resp_PE0_Decommit
+                  by solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~n,
+                                             InitCommit
+                            ) ▶₀ #vr.12 )
+                next
+                  case Resp_PE0_Receive_Confirm_case_1
+                  solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v1.1,
+                                          InitCommit
+                         ) ▶₀ #vr.17 )
+                    case Resp_Send_Commit
+                    by contradiction
+                  qed
+                next
+                  case Resp_PE0_Receive_Confirm_case_2
+                  solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v1.1,
+                                          InitCommit
+                         ) ▶₀ #vr.17 )
+                    case Resp_Send_Commit
+                    by contradiction
+                  qed
+                next
+                  case Resp_PE0_Receive_Confirm_case_3
+                  by solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v1.1,
+                                             InitCommit
+                            ) ▶₀ #vr.17 )
+                next
+                  case Resp_PE0_Receive_Confirm_case_4
+                  by contradiction
+                next
+                  case Resp_PE0_Receive_Confirm_case_5
+                  by solve( Resp_Stage0_End( ~rid.2, transcript.2, 'PE0', ~v1.1,
+                                             InitCommit
+                            ) ▶₀ #vr.17 )
+                qed
+              qed
+            qed
+          qed
+        next
+          case PAKE_Init_Active_Attack_Failure
+          by contradiction
+        next
+          case PAKE_Init_Active_Attack_Success
+          solve( !KU( senc(<transcript, 'PE1', 'initiator to responder'>,
+                           shared_secret_key)
+                 ) @ #vk )
+            case Init_PE1_Receive_Confirm_case_1
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_2
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_3
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_4
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_5
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_6
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_7
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_8
+            by contradiction
+          next
+            case Resp_PE0_Receive_Confirm_case_01
+            solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                    InitCommit
+                   ) ▶₀ #vr.9 )
+              case Resp_Send_Commit
+              by contradiction
+            qed
+          next
+            case Resp_PE0_Receive_Confirm_case_02
+            solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                    InitCommit
+                   ) ▶₀ #vr.9 )
+              case Resp_Send_Commit
+              by contradiction
+            qed
+          next
+            case Resp_PE0_Receive_Confirm_case_03
+            solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                    InitCommit
+                   ) ▶₀ #vr.9 )
+              case Resp_Send_Commit
+              by contradiction
+            qed
+          next
+            case Resp_PE0_Receive_Confirm_case_04
+            solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                    InitCommit
+                   ) ▶₀ #vr.9 )
+              case Resp_Send_Commit
+              by contradiction
+            qed
+          next
+            case Resp_PE0_Receive_Confirm_case_05
+            solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                    InitCommit
+                   ) ▶₀ #vr.9 )
+              case Resp_Send_Commit
+              by contradiction
+            qed
+          next
+            case Resp_PE0_Receive_Confirm_case_06
+            by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                       InitCommit
+                      ) ▶₀ #vr.9 )
+          next
+            case Resp_PE0_Receive_Confirm_case_07
+            by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                       InitCommit
+                      ) ▶₀ #vr.9 )
+          next
+            case Resp_PE0_Receive_Confirm_case_08
+            solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                    InitCommit
+                   ) ▶₀ #vr.9 )
+              case Resp_Send_Commit
+              by contradiction
+            qed
+          next
+            case Resp_PE0_Receive_Confirm_case_09
+            by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                       InitCommit
+                      ) ▶₀ #vr.9 )
+          next
+            case Resp_PE0_Receive_Confirm_case_10
+            by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                       InitCommit
+                      ) ▶₀ #vr.9 )
+          next
+            case c_senc
+            solve( !KU( hash(<transcript, 'PE1', ~v0, ~v1>) ) @ #vk.8 )
+              case Resp_PE0_Receive_Confirm_case_01
+              solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                      InitCommit
+                     ) ▶₀ #vr.9 )
+                case Resp_Send_Commit
+                by contradiction
+              qed
+            next
+              case Resp_PE0_Receive_Confirm_case_02
+              solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                      InitCommit
+                     ) ▶₀ #vr.9 )
+                case Resp_Send_Commit
+                by contradiction
+              qed
+            next
+              case Resp_PE0_Receive_Confirm_case_03
+              solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                      InitCommit
+                     ) ▶₀ #vr.9 )
+                case Resp_Send_Commit
+                by contradiction
+              qed
+            next
+              case Resp_PE0_Receive_Confirm_case_04
+              solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                      InitCommit
+                     ) ▶₀ #vr.9 )
+                case Resp_Send_Commit
+                by contradiction
+              qed
+            next
+              case Resp_PE0_Receive_Confirm_case_05
+              solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                      InitCommit
+                     ) ▶₀ #vr.9 )
+                case Resp_Send_Commit
+                by contradiction
+              qed
+            next
+              case Resp_PE0_Receive_Confirm_case_06
+              by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                         InitCommit
+                        ) ▶₀ #vr.9 )
+            next
+              case Resp_PE0_Receive_Confirm_case_07
+              by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                         InitCommit
+                        ) ▶₀ #vr.9 )
+            next
+              case Resp_PE0_Receive_Confirm_case_08
+              solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                      InitCommit
+                     ) ▶₀ #vr.9 )
+                case Resp_Send_Commit
+                by contradiction
+              qed
+            next
+              case Resp_PE0_Receive_Confirm_case_09
+              by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                         InitCommit
+                        ) ▶₀ #vr.9 )
+            next
+              case Resp_PE0_Receive_Confirm_case_10
+              by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                         InitCommit
+                        ) ▶₀ #vr.9 )
+            next
+              case c_hash
+              solve( !KU( ~v1 ) @ #vk.14 )
+                case Resp_PE0_Decommit
+                by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1,
+                                           InitCommit
+                          ) ▶₀ #vr.4 )
+              next
+                case Resp_PE0_Receive_Confirm_case_01
+                solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                        InitCommit
+                       ) ▶₀ #vr.9 )
+                  case Resp_Send_Commit
+                  by contradiction
+                qed
+              next
+                case Resp_PE0_Receive_Confirm_case_02
+                solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                        InitCommit
+                       ) ▶₀ #vr.9 )
+                  case Resp_Send_Commit
+                  by contradiction
+                qed
+              next
+                case Resp_PE0_Receive_Confirm_case_03
+                solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                        InitCommit
+                       ) ▶₀ #vr.9 )
+                  case Resp_Send_Commit
+                  by contradiction
+                qed
+              next
+                case Resp_PE0_Receive_Confirm_case_04
+                solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                        InitCommit
+                       ) ▶₀ #vr.9 )
+                  case Resp_Send_Commit
+                  by contradiction
+                qed
+              next
+                case Resp_PE0_Receive_Confirm_case_05
+                solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                        InitCommit
+                       ) ▶₀ #vr.9 )
+                  case Resp_Send_Commit
+                  by contradiction
+                qed
+              next
+                case Resp_PE0_Receive_Confirm_case_06
+                by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                           InitCommit
+                          ) ▶₀ #vr.9 )
+              next
+                case Resp_PE0_Receive_Confirm_case_07
+                by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                           InitCommit
+                          ) ▶₀ #vr.9 )
+              next
+                case Resp_PE0_Receive_Confirm_case_08
+                solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                        InitCommit
+                       ) ▶₀ #vr.9 )
+                  case Resp_Send_Commit
+                  by contradiction
+                qed
+              next
+                case Resp_PE0_Receive_Confirm_case_09
+                by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                           InitCommit
+                          ) ▶₀ #vr.9 )
+              next
+                case Resp_PE0_Receive_Confirm_case_10
+                by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                           InitCommit
+                          ) ▶₀ #vr.9 )
+              next
+                case Resp_PE1_Send_Nonce
+                by contradiction
+              qed
+            qed
+          qed
+        next
+          case PAKE_Unequal_Passwords_case_1
+          solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.1,
+                                  InitCommit
+                 ) ▶₀ #vr.5 )
+            case Resp_Send_Commit
+            solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                           <'Display', resp_password>
+                   ) ▶₀ #vr.7 )
+              case send_and_receive_OOB_case_1
+              solve( In_OOB( <'Responder', ~rid.1>, 'User', 'Numpad' ) ▶₁ #vr.7 )
+                case send_and_receive_OOB
+                solve( Resp_Timer_Not_Elapased( ~ridr ) ▶₁ #vr.10 )
+                  case Resp_Send_Commit_case_1
+                  by solve( Resp_Stage0_End( ~rid, transcript.3, 'PE0', ~v1.3,
+                                             InitCommit.1
+                            ) ▶₀ #vr.11 )
+                next
+                  case Resp_Send_Commit_case_2
+                  by contradiction
+                qed
+              qed
+            next
+              case send_and_receive_OOB_case_2
+              solve( In_OOB( <'Responder', ~rid.1>, 'User', 'Numpad' ) ▶₁ #vr.7 )
+                case send_and_receive_OOB
+                solve( Resp_Timer_Not_Elapased( ~ridr ) ▶₁ #vr.10 )
+                  case Resp_Send_Commit_case_1
+                  by solve( Resp_Stage0_End( ~rid, transcript.3, 'PE0', ~v1.3,
+                                             InitCommit.1
+                            ) ▶₀ #vr.11 )
+                next
+                  case Resp_Send_Commit_case_2
+                  by contradiction
+                qed
+              qed
+            next
+              case send_and_receive_OOB_case_3
+              solve( In_OOB( <'Responder', ~rid.1>, 'User', 'Numpad' ) ▶₁ #vr.7 )
+                case send_and_receive_OOB
+                solve( Resp_Timer_Not_Elapased( ~ridr ) ▶₁ #vr.10 )
+                  case Resp_Send_Commit_case_1
+                  by solve( Resp_Stage0_End( ~rid, transcript.3, 'PE0', ~v1.3,
+                                             InitCommit.1
+                            ) ▶₀ #vr.11 )
+                next
+                  case Resp_Send_Commit_case_2
+                  by contradiction
+                qed
+              qed
+            qed
+          qed
+        next
+          case PAKE_Unequal_Passwords_case_2
+          solve( In_OOB( <'Responder', ~ridr>, 'User',
+                         <'Display', resp_password>
+                 ) ▶₁ #vr.8 )
+            case send_and_receive_OOB_case_1
+            solve( In_OOB( <'Initiator', ~rid.1>, 'User', 'Numpad' ) ▶₀ #vr.8 )
+              case send_and_receive_OOB
+              solve( Resp_Timer_Not_Elapased( ~ridr.1 ) ▶₁ #vr.14 )
+                case Resp_Send_Commit_case_1
+                by solve( Resp_Stage0_End( ~rid, transcript.3, 'PE0', ~v1.2,
+                                           InitCommit
+                          ) ▶₀ #vr.15 )
+              next
+                case Resp_Send_Commit_case_2
+                by contradiction
+              qed
+            qed
+          next
+            case send_and_receive_OOB_case_2
+            solve( In_OOB( <'Initiator', ~rid.1>, 'User', 'Numpad' ) ▶₀ #vr.8 )
+              case send_and_receive_OOB
+              solve( In_OOB( 'User', <'Responder', ~ridr>,
+                             <'Pair', hash(<transcript.1, 'NC', ~v0.1, ~v1.1, '0'>)>
+                     ) ▶₁ #vr.11 )
+                case send_and_receive_OOB_case_1
+                solve( Resp_Timer_Not_Elapased( ~ridr.1 ) ▶₁ #vr.15 )
+                  case Resp_Send_Commit_case_1
+                  by solve( Resp_Stage0_End( ~rid, transcript.3, 'PE0', ~v1.2,
+                                             InitCommit
+                            ) ▶₀ #vr.16 )
+                next
+                  case Resp_Send_Commit_case_2
+                  by contradiction
+                qed
+              next
+                case send_and_receive_OOB_case_2
+                solve( Resp_Timer_Not_Elapased( ~ridr.1 ) ▶₁ #vr.15 )
+                  case Resp_Send_Commit_case_1
+                  by solve( Resp_Stage0_End( ~rid, transcript.3, 'PE0', ~v1.2,
+                                             InitCommit
+                            ) ▶₀ #vr.16 )
+                next
+                  case Resp_Send_Commit_case_2
+                  by contradiction
+                qed
+              qed
+            qed
+          next
+            case send_and_receive_OOB_case_3
+            by contradiction
+          next
+            case send_and_receive_OOB_case_4
+            solve( In_OOB( <'Initiator', ~rid.1>, 'User', 'Numpad' ) ▶₀ #vr.8 )
+              case send_and_receive_OOB
+              solve( Resp_Timer_Not_Elapased( ~ridr.1 ) ▶₁ #vr.14 )
+                case Resp_Send_Commit_case_1
+                by solve( Resp_Stage0_End( ~rid, transcript.3, 'PE0', ~v1.2,
+                                           InitCommit
+                          ) ▶₀ #vr.15 )
+              next
+                case Resp_Send_Commit_case_2
+                by contradiction
+              qed
+            qed
+          qed
+        qed
+      next
+        case Resp_PE1_Receive_Nonce_case_2
+        solve( Resp_Stage0_End( ~ridr, transcript.1, 'PE0', ~v1.1,
+                                InitCommit
+               ) ▶₀ #vr.4 )
+          case Resp_Send_Commit
+          solve( !KU( senc(<transcript, 'PE1', 'initiator to responder'>,
+                           shared_secret_key)
+                 ) @ #vk )
+            case Init_PE1_Receive_Confirm_case_1
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_2
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_3
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_4
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_5
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_6
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_7
+            by contradiction
+          next
+            case Init_PE1_Receive_Confirm_case_8
+            by contradiction
+          next
+            case Resp_PE0_Receive_Confirm_case_01
+            by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                       InitCommit.1
+                      ) ▶₀ #vr.13 )
+          next
+            case Resp_PE0_Receive_Confirm_case_02
+            by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                       InitCommit.1
+                      ) ▶₀ #vr.13 )
+          next
+            case Resp_PE0_Receive_Confirm_case_03
+            by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                       InitCommit.1
+                      ) ▶₀ #vr.13 )
+          next
+            case Resp_PE0_Receive_Confirm_case_04
+            by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                       InitCommit.1
+                      ) ▶₀ #vr.13 )
+          next
+            case Resp_PE0_Receive_Confirm_case_05
+            solve( Resp_Timer_Not_Elapased( ~ridr ) ▶₁ #vr.3 )
+              case Resp_Send_Commit
+              by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.2,
+                                         InitCommit.1
+                        ) ▶₀ #vr.13 )
+            qed
+          next
+            case Resp_PE0_Receive_Confirm_case_06
+            by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                       InitCommit.1
+                      ) ▶₀ #vr.13 )
+          next
+            case Resp_PE0_Receive_Confirm_case_07
+            by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                       InitCommit.1
+                      ) ▶₀ #vr.13 )
+          next
+            case Resp_PE0_Receive_Confirm_case_08
+            solve( Resp_Timer_Not_Elapased( ~ridr ) ▶₁ #vr.3 )
+              case Resp_Send_Commit
+              by solve( Resp_Stage0_End( ~rid.1, transcript.1, 'PE0', ~v1.2,
+                                         InitCommit.1
+                        ) ▶₀ #vr.13 )
+            qed
+          next
+            case Resp_PE0_Receive_Confirm_case_09
+            by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                       InitCommit.1
+                      ) ▶₀ #vr.13 )
+          next
+            case Resp_PE0_Receive_Confirm_case_10
+            by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                       InitCommit.1
+                      ) ▶₀ #vr.13 )
+          next
+            case c_senc
+            solve( Resp_Timer_Not_Elapased( ~ridr ) ▶₁ #vr.3 )
+              case Resp_Send_Commit
+              solve( PAKE_Init_Success( hash(<transcript, 'PE1', ~v0, ~v1>),
+                                        shared_secret_key
+                     ) ▶₁ #i )
+                case PAKE_Equal_Password_case_1
+                by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                           InitCommit.1
+                          ) ▶₀ #vr.10 )
+              next
+                case PAKE_Equal_Password_case_2
+                solve( In_OOB( <'Initiator', ~ridi>, 'User', 'Numpad' ) ▶₀ #vr.13 )
+                  case send_and_receive_OOB
+                  solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                                 <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
+                         ) ▶₁ #vr.13 )
+                    case send_and_receive_OOB
+                    solve( !KU( ~n ) @ #vk.14 )
+                      case Resp_PE0_Decommit
+                      by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~n,
+                                                 InitCommit.1
+                                ) ▶₀ #vr.16 )
+                    next
+                      case Resp_PE0_Receive_Confirm_case_1
+                      by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                                 InitCommit.1
+                                ) ▶₀ #vr.21 )
+                    next
+                      case Resp_PE0_Receive_Confirm_case_2
+                      by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                                 InitCommit.1
+                                ) ▶₀ #vr.21 )
+                    next
+                      case Resp_PE0_Receive_Confirm_case_3
+                      by contradiction
+                    qed
+                  qed
+                qed
+              next
+                case PAKE_Init_Active_Attack_Failure
+                by contradiction
+              next
+                case PAKE_Init_Active_Attack_Success
+                solve( !KU( hash(<transcript, 'PE1', ~v0, ~v1>) ) @ #vk.17 )
+                  case Resp_PE0_Receive_Confirm_case_1
+                  by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                             InitCommit.1
+                            ) ▶₀ #vr.14 )
+                next
+                  case Resp_PE0_Receive_Confirm_case_2
+                  by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                             InitCommit.1
+                            ) ▶₀ #vr.14 )
+                next
+                  case Resp_PE0_Receive_Confirm_case_3
+                  by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                             InitCommit.1
+                            ) ▶₀ #vr.14 )
+                next
+                  case Resp_PE0_Receive_Confirm_case_4
+                  by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                             InitCommit.1
+                            ) ▶₀ #vr.14 )
+                next
+                  case Resp_PE0_Receive_Confirm_case_5
+                  by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                             InitCommit.1
+                            ) ▶₀ #vr.14 )
+                next
+                  case Resp_PE0_Receive_Confirm_case_6
+                  by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                             InitCommit.1
+                            ) ▶₀ #vr.14 )
+                next
+                  case c_hash
+                  solve( !KU( ~v1 ) @ #vk.21 )
+                    case Resp_PE0_Decommit
+                    by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1,
+                                               InitCommit.1
+                              ) ▶₀ #vr.9 )
+                  next
+                    case Resp_PE0_Receive_Confirm_case_1
+                    by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                               InitCommit.1
+                              ) ▶₀ #vr.14 )
+                  next
+                    case Resp_PE0_Receive_Confirm_case_2
+                    by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                               InitCommit.1
+                              ) ▶₀ #vr.14 )
+                  next
+                    case Resp_PE0_Receive_Confirm_case_3
+                    by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                               InitCommit.1
+                              ) ▶₀ #vr.14 )
+                  next
+                    case Resp_PE0_Receive_Confirm_case_4
+                    by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                               InitCommit.1
+                              ) ▶₀ #vr.14 )
+                  next
+                    case Resp_PE0_Receive_Confirm_case_5
+                    by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                               InitCommit.1
+                              ) ▶₀ #vr.14 )
+                  next
+                    case Resp_PE0_Receive_Confirm_case_6
+                    by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.2,
+                                               InitCommit.1
+                              ) ▶₀ #vr.14 )
+                  next
+                    case Resp_PE1_Send_Nonce
+                    by contradiction
+                  qed
+                qed
+              next
+                case PAKE_Unequal_Passwords_case_1
+                solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                               <'Display', resp_password>
+                       ) ▶₀ #vr.12 )
+                  case send_and_receive_OOB_case_1
+                  by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.3,
+                                             InitCommit.1
+                            ) ▶₀ #vr.10 )
+                next
+                  case send_and_receive_OOB_case_2
+                  by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.3,
+                                             InitCommit.1
+                            ) ▶₀ #vr.10 )
+                next
+                  case send_and_receive_OOB_case_3
+                  by solve( Resp_Stage0_End( ~rid.1, transcript.3, 'PE0', ~v1.3,
+                                             InitCommit.1
+                            ) ▶₀ #vr.10 )
+                qed
+              next
+                case PAKE_Unequal_Passwords_case_2
+                solve( In_OOB( <'Initiator', ~ridi>, 'User', 'Numpad' ) ▶₀ #vr.13 )
+                  case send_and_receive_OOB
+                  solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                                 <'Display', resp_password>
+                         ) ▶₁ #vr.13 )
+                    case send_and_receive_OOB
+                    by contradiction
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  next
+    case case_2
+    by contradiction
+  qed
+qed
 
 lemma Two_Sided_Injective_Authentication:
   all-traces
   "∀ ridi ridr transcript0 transcript1 method0 method1 #i0 #i1.
     ((Init_Success( ridi, transcript0, method0 ) @ #i0) ∧
      (Resp_Success( ridr, transcript1, method1 ) @ #i1)) ⇒
-    ((∃ #j.
-       (Resp_Running( ridr, transcript0, method0 ) @ #j) ∧ (#j < #i0)) ∨
-     (∃ #j.
-       (Init_Running( ridi, transcript1, method1 ) @ #j) ∧ (#j < #i1)))"
+    ((∃ rid #j.
+       (Resp_Running( rid, transcript0, method0 ) @ #j) ∧ (#j < #i0)) ∨
+     (∃ rid #j.
+       (Init_Running( rid, transcript1, method1 ) @ #j) ∧ (#j < #i1)))"
 /*
 guarded formula characterizing all counter-examples:
 "∃ ridi ridr transcript0 transcript1 method0 method1 #i0 #i1.
   (Init_Success( ridi, transcript0, method0 ) @ #i0) ∧
   (Resp_Success( ridr, transcript1, method1 ) @ #i1)
  ∧
-  (∀ #j.
-    (Resp_Running( ridr, transcript0, method0 ) @ #j) ⇒ ¬(#j < #i0)) ∧
-  (∀ #j.
-    (Init_Running( ridi, transcript1, method1 ) @ #j) ⇒ ¬(#j < #i1))"
+  (∀ rid #j.
+    (Resp_Running( rid, transcript0, method0 ) @ #j) ⇒ ¬(#j < #i0)) ∧
+  (∀ rid #j.
+    (Init_Running( rid, transcript1, method1 ) @ #j) ⇒ ¬(#j < #i1))"
 */
-by sorry
+simplify
+by contradiction /* from formulas */
 
 
 
