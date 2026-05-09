@@ -3983,3 +3983,31 @@ Compiled at: 2026-01-11 15:31:20.040362006 UTC
 */
 
 end
+
+/*
+==============================================================================
+summary of summaries:
+
+analyzed: ./pairing/proofs/InitiatorInjectiveAuthenticationProved.spthy
+
+  processing time: 10.44s
+  
+  Init_NC_Means_Is_Running (all-traces): verified (29 steps)
+  Two_PE_Interactions_Implies_Timeout (all-traces): verified (4 steps)
+  Timeout_Implies_Not_Success (all-traces): verified (4 steps)
+  Two_PE_Interactions_Implies_Not_Success (all-traces): verified (72 steps)
+  Init_NC_Success_Implies_At_Least_NC_or_Two_PE (all-traces): verified (6 steps)
+  Init_NC_Success_Implies_Authenticated (all-traces): verified (4 steps)
+  Init_PE1_Success_Implies_Authenticated (all-traces): verified (39 steps)
+  Init_PE0_Success_Implies_Authenticated (all-traces): verified (143 steps)
+  Init_Succes_Implies_NC_PE0_or_PE1 (all-traces): verified (5 steps)
+  Initiator_Injective_Authentication (all-traces): verified (168 steps)
+  Resp_NC_Means_Is_Running (all-traces): verified (115 steps)
+  NC_Executable (exists-trace): analysis incomplete (1 steps)
+  PE0_Executable (exists-trace): analysis incomplete (1 steps)
+  PE1_Executable (exists-trace): analysis incomplete (1 steps)
+  Responder_Injective_Authentication (all-traces): verified (215 steps)
+  Two_Sided_Injective_Authentication (all-traces): verified (2 steps)
+
+==============================================================================
+*/
