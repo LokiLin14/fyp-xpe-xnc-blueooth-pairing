@@ -1,0 +1,232 @@
+theory two_commits
+begin
+
+functions: commit/1
+
+restriction Equality:
+    "All x y #i. Eq(x,y) @ i ==> x = y"
+
+rule Init: 
+    [ Fr(~iid), Fr(~rid), Fr(~a), Fr(~b) ] --[ OnlyOneInit() ]-> [ Init_Idle(~iid, <~a, ~b>), Resp_Idle(~rid, <~a, ~b>) ]
+
+restriction OnlyOneInit:
+    "All #i #j. OnlyOneInit()@#i & OnlyOneInit()@#j ==> #i = #j"
+
+rule Adversary_Tampered: 
+    [
+        Init_Idle(~iid, <~a, ~b>),
+        Resp_Idle(~rid, <~a, ~b>), 
+        Fr(~aid) // adversary id
+    ]
+    --[
+        Attacked()
+    ]-> 
+    [
+        Init_Pairing_With(~iid, <~a, ~b>, ~aid), 
+        Resp_Pairing_With(~rid, <~a, ~b>, ~aid), 
+        // Make the ids public
+        Out(~iid),
+        Out(~aid), 
+        Out(~rid)
+    ]
+
+rule Adversary_Passive: 
+    [
+        Init_Idle(~iid, <~a, ~b>),
+        Resp_Idle(~rid, <~a, ~b>)
+    ]
+    --[
+        No_Attack()
+    ]-> 
+    [
+        Init_Pairing_With(~iid, <~a, ~b>, ~rid), 
+        Resp_Pairing_With(~rid, <~a, ~b>, ~iid), 
+        // Make the ids public
+        Out(~iid),
+        Out(~rid)
+    ]
+
+/* First round of commitments */
+
+rule Init_Commit: 
+    let passkey = ~a
+        initiator_msg = <passkey, ~iid, ~aid, 'init_to_resp'>
+        responder_msg = <passkey, ~iid, ~aid, 'resp_to_init'>
+    in 
+    [
+        Init_Pairing_With(~iid, <~a, ~b>, ~aid) 
+    ]
+    -->
+    [
+        Out(commit(initiator_msg)), 
+        Init_Waiting_For_Commit(~iid, <~a, ~b>, ~aid)
+    ]
+
+rule Resp_Commit: 
+    let passkey = ~a
+        initiator_msg = <passkey, ~aid, ~rid, 'init_to_resp'>
+        responder_msg = <passkey, ~aid, ~rid, 'resp_to_init'>
+    in 
+    [
+        Resp_Pairing_With(~rid, <~a, ~b>, ~aid), 
+        In(init_commitment) 
+    ]
+    -->
+    [
+        Out(commit(responder_msg)), 
+        Resp_Waiting_For_Decommit(~rid, <~a, ~b>, ~aid, init_commitment)
+    ]
+
+rule Init_Decommit: 
+    let passkey = ~a
+        initiator_msg = <passkey, ~iid, ~aid, 'init_to_resp'>
+        responder_msg = <passkey, ~iid, ~aid, 'resp_to_init'>
+    in 
+    [
+        Init_Waiting_For_Commit(~iid, <~a, ~b>, ~aid),
+        In(resp_commitment)
+    ]
+    -->
+    [
+        Out(initiator_msg), 
+        Init_Waiting_For_Decommit(~iid, <~a, ~b>, ~aid, resp_commitment)
+    ]
+
+
+rule Resp_Decommit: 
+    let passkey = ~a
+        initiator_msg = <passkey, ~aid, ~rid, 'init_to_resp'>
+        responder_msg = <passkey, ~aid, ~rid, 'resp_to_init'>
+    in 
+    [
+        Resp_Waiting_For_Decommit(~rid, <~a, ~b>, ~aid, init_commitment), 
+        In(init_decommit)
+    ]
+    --[
+        Eq(commit(init_decommit), init_commitment), 
+        Eq(init_decommit, initiator_msg)
+    ]->
+    [
+        Out(responder_msg), 
+        Resp_Pairing_With_Again(~rid, <~a, ~b>, ~aid)
+    ]
+
+rule Init_Check_Decommit:
+    let passkey = ~a
+        initiator_msg = <passkey, ~iid, ~aid, 'init_to_resp'>
+        responder_msg = <passkey, ~iid, ~aid, 'resp_to_init'>
+    in 
+    [
+        Init_Waiting_For_Decommit(~iid, <~a, ~b>, ~aid, resp_commitment), 
+        In(resp_decommit)
+    ]
+    --[
+        Eq(commit(resp_decommit), resp_commitment), 
+        Eq(resp_decommit, responder_msg)
+    ]-> 
+    [
+        Init_Pairing_With_Again(~iid, <~a, ~b>, ~aid) 
+    ]
+
+/* Another round of commitments */
+
+rule Init_Commit_Again: 
+    let passkey = ~b
+        initiator_msg = <passkey, ~iid, ~aid, 'init_to_resp'>
+        responder_msg = <passkey, ~iid, ~aid, 'resp_to_init'>
+    in 
+    [
+        Init_Pairing_With_Again(~iid, <~a, ~b>, ~aid) 
+    ]
+    -->
+    [
+        Out(commit(initiator_msg)), 
+        Init_Waiting_For_Commit_Again(~iid, <~a, ~b>, ~aid)
+    ]
+
+rule Resp_Commit_Again: 
+    let passkey = ~b
+        initiator_msg = <passkey, ~aid, ~rid, 'init_to_resp'>
+        responder_msg = <passkey, ~aid, ~rid, 'resp_to_init'>
+    in 
+    [
+        Resp_Pairing_With_Again(~rid, <~a, ~b>, ~aid), 
+        In(init_commitment) 
+    ]
+    -->
+    [
+        Out(commit(responder_msg)), 
+        Resp_Waiting_For_Decommit_Again(~rid, <~a, ~b>, ~aid, init_commitment)
+    ]
+
+rule Init_Decommit_Again: 
+    let passkey = ~b
+        initiator_msg = <passkey, ~iid, ~aid, 'init_to_resp'>
+        responder_msg = <passkey, ~iid, ~aid, 'resp_to_init'>
+    in 
+    [
+        Init_Waiting_For_Commit_Again(~iid, <~a, ~b>, ~aid),
+        In(resp_commitment)
+    ]
+    -->
+    [
+        Out(initiator_msg), 
+        Init_Waiting_For_Decommit_Again(~iid, <~a, ~b>, ~aid, resp_commitment)
+    ]
+
+
+rule Resp_Decommit_Again: 
+    let passkey = ~b
+        initiator_msg = <passkey, ~aid, ~rid, 'init_to_resp'>
+        responder_msg = <passkey, ~aid, ~rid, 'resp_to_init'>
+    in 
+    [
+        Resp_Waiting_For_Decommit_Again(~rid, <~a, ~b>, ~aid, init_commitment), 
+        In(init_decommit)
+    ]
+    --[
+        Eq(commit(init_decommit), init_commitment), 
+        Eq(init_decommit, initiator_msg), 
+        Resp_Success()
+    ]->
+    [
+        Out(responder_msg)
+    ]
+
+rule Init_Check_Decommit_Again:
+    let passkey = ~b
+        initiator_msg = <passkey, ~iid, ~aid, 'init_to_resp'>
+        responder_msg = <passkey, ~iid, ~aid, 'resp_to_init'>
+    in 
+    [
+        Init_Waiting_For_Decommit_Again(~iid, <~a, ~b>, ~aid, resp_commitment), 
+        In(resp_decommit)
+    ]
+    --[
+        Eq(commit(resp_decommit), resp_commitment), 
+        Eq(resp_decommit, responder_msg), 
+        Init_Success()
+    ]-> 
+    []
+
+lemma init_executable: 
+    exists-trace "
+        Ex #i. Init_Success() @ #i 
+    "
+
+lemma resp_executable: 
+    exists-trace "
+        Ex #i. Resp_Success() @ #i
+    "
+
+lemma Init_Success_Implies_No_Attack: 
+    all-traces "
+        All #i. Init_Success() @ #i ==> Ex #j. No_Attack() @ #j
+    "
+
+lemma Resp_Success_Implies_No_Attack: 
+    all-traces "
+        All #i. Resp_Success() @ #i ==> Ex #j. No_Attack() @ #j
+    "
+
+end
