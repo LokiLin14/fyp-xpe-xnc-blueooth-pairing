@@ -1,0 +1,98 @@
+theory NC_PE
+begin
+
+builtins: diffie-hellman
+
+restriction Equality:
+    "All x y #i. Eq(x,y) @ i ==> x = y"
+
+rule Init: 
+    [ ] --[ OnlyOneInit() ]-> [ Init_Idle(), Resp_Idle() ]
+
+restriction OnlyOneInit:
+    "All #i #j. OnlyOneInit()@#i & OnlyOneInit()@#j ==> #i = #j"
+
+rule Init_Send_DH_PK: 
+    let InitPK = 'g' ^ ~a
+    in
+    [
+        Fr(~a), 
+        Init_Idle()
+    ]
+    --> 
+    [
+        Out(InitPK), 
+        Init_Await_PK(InitPK, ~a)
+    ]
+
+rule Resp_Send_DH_PK: 
+    let RespPK = 'g'^~b
+    in
+    [
+        Fr(~b), 
+        Resp_Idle(), 
+        In(InitPK)
+    ]
+    --> 
+    [
+        Out('g'^~b), 
+        Resp_Ready(InitPK, RespPK, InitPK^~b)
+    ]
+
+rule Init_Receive_PK: 
+    [
+        Init_Await_PK(InitPK, ~a), 
+        In(RespPK)
+    ]
+    --> 
+    [
+        Init_Ready(InitPK, RespPK, RespPK^~a)
+    ]
+
+rule Authenticated_Transcript: 
+    [
+        Init_Ready(InitPK1, RespPK1, InitKey), 
+        Resp_Ready(InitPK0, RespPK0, RespKey)
+    ]
+    --[
+        Eq(<InitPK0, RespPK0>, <InitPK1, RespPK1>) // Check that the transcripts are equal 
+    ]->
+    [
+        Init_Confirmed(InitKey), 
+        Resp_Confirmed(RespKey)
+    ]
+
+rule Init_Success: 
+    [
+        Init_Confirmed(InitKey)
+    ]
+    --[
+        Init_Success(InitKey)
+    ]-> 
+    []
+
+rule Resp_Success:
+    [
+        Resp_Confirmed(RespKey)
+    ]
+    --[
+        Resp_Success(RespKey)
+    ]->
+    []
+
+lemma Executable: 
+    exists-trace "
+        Ex key #i #j. Init_Success(key) @ #i & Resp_Success(key) @ #j
+    "
+
+lemma Init_Key_Security: 
+    all-traces "
+        All key #i. Init_Success(key) @ #i ==> not (Ex #j. K(key) @ #j)
+    "
+
+lemma Resp_Key_Security: 
+    all-traces "
+        All key #i. Resp_Success(key) @ #i ==> not (Ex #j. K(key) @ #j)
+    "
+
+end 
