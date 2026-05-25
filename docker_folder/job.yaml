@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: tamarin-solver-job
+spec:
+  template:
+    spec:
+      containers:
+      - name: solver
+        image: docker.io/luicosas/tamarin-project:v1 
+        resources:
+          requests:
+            memory: "100Gi"
+            cpu: "64"         # Adjust CPU requests based on your cluster's node sizes
+          limits:
+            memory: "100Gi"
+            cpu: "64"         # Adjust CPU limits to allow bursting if available
+        volumeMounts:
+        - name: solver-data
+          mountPath: /home/tamarin/outputs
+      volumes:
+      - name: solver-data
+        persistentVolumeClaim:
+          claimName: lucas-volume # Your pre-existing PVC name
+      restartPolicy: Never
+  backoffLimit: 2            # Low backoff limit so it doesn't repeatedly fail with 100GiB allocation
