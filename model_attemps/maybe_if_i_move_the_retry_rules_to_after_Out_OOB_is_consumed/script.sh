@@ -1,0 +1,1 @@
+tamarin-prover --prove --heuristic=S  pairing_as_authentication_XNC_Init_Resp_Retry.spthy --output=./output.spthy > ./log.txt

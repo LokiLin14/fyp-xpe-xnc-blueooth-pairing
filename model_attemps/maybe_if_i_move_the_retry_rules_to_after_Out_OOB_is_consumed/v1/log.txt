@@ -1,0 +1,19 @@
+==============================================================================
+summary of summaries:
+
+analyzed: pairing_as_authentication_XNC_Init_Resp_Retry.spthy
+
+  output:          ./outputs/output.spthy
+  processing time: 12348.73s
+
+  WARNING: 1 wellformedness check failed!
+           The analysis results might be wrong!
+
+  NC_Executable (exists-trace): verified (39 steps)
+  PE0_Executable (exists-trace): verified (21 steps)
+  PE1_Executable (exists-trace): verified (26 steps)
+  Initiator_Injective_Authentication (all-traces): falsified - found trace (26 steps)
+  Responder_Injective_Authentication (all-traces): falsified - found trace (25 steps)
+  Two_Sided_Injective_Authentication (all-traces): verified (2 steps)
+
+==============================================================================

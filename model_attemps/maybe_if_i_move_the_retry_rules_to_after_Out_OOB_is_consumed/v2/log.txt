@@ -1,0 +1,30 @@
+
+==============================================================================
+summary of summaries:
+
+analyzed: pairing_as_authentication_XNC_Init_Resp_Retry.spthy
+
+  output:          ./outputs/output.spthy
+  processing time: 16349.96s
+  
+  WARNING: 1 wellformedness check failed!
+           The analysis results might be wrong!
+  
+  Init_Retry_NC0_Executable (exists-trace): verified (15 steps)
+  Init_Retry_NC1_Executable (exists-trace): verified (25 steps)
+  Init_Retry_PE0_Executable (exists-trace): verified (11 steps)
+  Init_Retry_PE1_Executable (exists-trace): verified (14 steps)
+  No_Interaction_After_Init_Retry (all-traces): verified (4042 steps)
+  Resp_Retry_NC0_Executable (exists-trace): verified (15 steps)
+  Resp_Retry_NC1_Executable (exists-trace): verified (24 steps)
+  Resp_Retry_PE0_Executable (exists-trace): verified (14 steps)
+  Resp_Retry_PE1_Executable (exists-trace): verified (13 steps)
+  No_Interaction_After_Resp_Retry (all-traces): verified (4595 steps)
+  NC_Executable (exists-trace): verified (38 steps)
+  PE0_Executable (exists-trace): verified (21 steps)
+  PE1_Executable (exists-trace): verified (26 steps)
+  Initiator_Injective_Authentication (all-traces): verified (70385 steps)
+  Responder_Injective_Authentication (all-traces): verified (63342 steps)
+  Two_Sided_Injective_Authentication (all-traces): verified (2 steps)
+
+==============================================================================
