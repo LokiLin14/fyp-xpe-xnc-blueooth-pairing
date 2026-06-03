@@ -1,0 +1,1827 @@
+theory NC_PE
+
+begin
+
+// Function signature and definition of the equational theory E
+
+functions: commit/1, fst/1, hash/1, pair/2, snd/1
+equations: fst(<x.1, x.2>) = x.1, snd(<x.1, x.2>) = x.2
+
+restriction Equality:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  */
+
+rule (modulo E) send_and_receive_OOB:
+   [ Out_OOB( sender, receiver, m ) ] --> [ In_OOB( sender, receiver, m ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Both_Parties_Know_Password:
+   [
+   Init_Authentication_Begin( ~ridi, password, message ),
+   Resp_Authentication_Begin( ~ridr, password, message )
+   ]
+  -->
+   [
+   Init_Authentication_End( ~ridi, password, message ),
+   Resp_Authentication_End( ~ridr, password, message )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Attacker_Knows_Init_Password:
+   [ Init_Authentication_Begin( ~ridi, password, message ), In( password ) ]
+  -->
+   [ Init_Authentication_End( ~ridi, password, message ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Attacker_Knows_Resp_Password:
+   [ Resp_Authentication_Begin( ~ridr, password, message ), In( password ) ]
+  -->
+   [ Resp_Authentication_End( ~ridr, password, message ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init:
+   [ ] --[ OnlyOneInit( ) ]-> [ Init_Idle( ), Resp_Idle( ) ]
+
+  /* has exactly the trivial AC variant */
+
+restriction OnlyOneInit:
+  "∀ #i #j. ((OnlyOneInit( ) @ #i) ∧ (OnlyOneInit( ) @ #j)) ⇒ (#i = #j)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ #i #j. ((OnlyOneInit( ) @ #i) ∧ (OnlyOneInit( ) @ #j)) ⇒ (#i = #j)"
+  */
+
+rule (modulo E) Init_Start_Run:
+   [ Init_Idle( ), In( <transcript, methods> ), Fr( ~rid ) ]
+  --[ Init_Running( ~rid, transcript, methods ) ]->
+   [
+   Init_Starting_Run( ~rid, transcript, methods ),
+   Init_Timer_Not_Elapased( ~rid )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Resp_Start_Run:
+   [ Resp_Idle( ), In( <transcript, methods> ), Fr( ~rid ) ]
+  --[ Resp_Running( ~rid, transcript, methods ) ]->
+   [
+   Resp_Starting_Run( ~rid, transcript, methods ),
+   Resp_Timer_Not_Elapased( ~rid )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_Send_Commit:
+   [ Init_Starting_Run( ~rid, transcript, methods ), Fr( ~v0 ) ]
+  -->
+   [ Out( commit(~v0) ), Init_Wait_Nonce( ~rid, transcript, methods, ~v0 ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Resp_Send_Commit:
+   [
+   Resp_Starting_Run( ~rid, transcript, methods ), In( InitCommit ),
+   Fr( ~v1 )
+   ]
+  -->
+   [
+   Out( commit(~v1) ),
+   Resp_Stage0_End( ~rid, transcript, methods, ~v1, InitCommit )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_Receive_Commit:
+   [ Init_Wait_Nonce( ~rid, transcript, methods, ~v0 ), In( RespCommit ) ]
+  -->
+   [ Init_Stage0_End( ~rid, transcript, methods, ~v0, RespCommit ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_Numeric_Comparison_Send_Nonce:
+   [ Init_Stage0_End( ~rid, transcript, 'NC', ~v0, RespCommit ) ]
+  -->
+   [
+   Out( ~v0 ), Init_NC_Wait_Nonce( ~rid, transcript, 'NC', ~v0, RespCommit )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Resp_Numeric_Comparison_Send_Nonce:
+   [ Resp_Stage0_End( ~rid, transcript, 'NC', ~v1, InitCommit ), In( ~v0 ) ]
+  --[ Eq( commit(~v0), InitCommit ) ]->
+   [
+   Out( ~v1 ),
+   Out_OOB( <'Responder', ~rid>, 'User',
+            <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+   ),
+   Resp_NC_Wait_User( ~rid, transcript, 'NC', ~v0, ~v1 )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_Numeric_Comparison_Receive_Nonce:
+   [
+   Init_NC_Wait_Nonce( ~rid, transcript, 'NC', ~v0, RespCommit ), In( ~v1 )
+   ]
+  --[ Eq( commit(~v1), RespCommit ) ]->
+   [
+   Out_OOB( <'Initiator', ~rid>, 'User',
+            <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+   ),
+   Init_NC_Wait_User( ~rid, transcript, 'NC', ~v0, ~v1 )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_Numeric_Comparison_Receive_User_Confirmation:
+   [
+   Init_NC_Wait_User( ~rid, transcript, 'NC', ~v0, ~v1 ),
+   In_OOB( 'User', <'Initiator', ~rid>,
+           <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+   )
+   ]
+  -->
+   [ Init_NC_Receive_User( ~rid, transcript, 'NC', ~v0, ~v1 ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_Numeric_Comparison_Send_User_Confirmation1:
+   [ Init_NC_Receive_User( ~rid, transcript, 'NC', ~v0, ~v1 ) ]
+  -->
+   [
+   Init_NC_Wait_User1( ~rid, transcript, 'NC', ~v0, ~v1 ),
+   Out_OOB( <'Initiator', ~rid>, 'User',
+            <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+   )
+   ]
+
+  // loop breaker: [0]
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Resp_Numeric_Comparison_Receive_User_Confirmation:
+   [
+   Resp_NC_Wait_User( ~rid, transcript, 'NC', ~v0, ~v1 ),
+   In_OOB( 'User', <'Responder', ~rid>,
+           <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+   )
+   ]
+  -->
+   [ Resp_NC_Receive_User( ~rid, transcript, 'NC', ~v0, ~v1 ) ]
+
+  // loop breaker: [1]
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Resp_Numeric_Comparison_Send_User_Confirmation1:
+   [ Resp_NC_Receive_User( ~rid, transcript, 'NC', ~v0, ~v1 ) ]
+  -->
+   [
+   Resp_NC_Wait_User1( ~rid, transcript, 'NC', ~v0, ~v1 ),
+   Out_OOB( <'Responder', ~rid>, 'User',
+            <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+   )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_Numeric_Comparison_Receive_User_Confirmation_Again:
+   [
+   Init_NC_Wait_User1( ~rid, transcript, 'NC', ~v0, ~v1 ),
+   In_OOB( 'User', <'Initiator', ~rid>,
+           <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+   )
+   ]
+  -->
+   [ Init_NC_Complete( ~rid, transcript, 'NC' ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_Numeric_Comparison_Check_Timer:
+   [
+   Init_Timer_Not_Elapased( ~rid ),
+   Init_NC_Complete( ~rid, transcript, 'NC' )
+   ]
+  --[ Init_Success( ~rid, transcript, 'NC' ) ]->
+   [ ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Resp_Numeric_Comparison_Receive_User_Confirmation_Again:
+   [
+   Resp_Timer_Not_Elapased( ~rid ),
+   Resp_NC_Wait_User1( ~rid, transcript, 'NC', ~v0, ~v1 ),
+   In_OOB( 'User', <'Responder', ~rid>,
+           <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+   )
+   ]
+  --[ Resp_Success( ~rid, transcript, 'NC' ) ]->
+   [ Resp_NC_Complete( ~rid, transcript, 'NC' ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Resp_PE0_Decommit:
+   [ Resp_Stage0_End( ~rid, transcript, 'PE0', ~v1, InitCommit ) ]
+  -->
+   [
+   Out( ~v1 ), Out_OOB( <'Responder', ~rid>, 'User', 'Numpad' ),
+   Resp_PE0_Awaiting_Passkey( ~rid, transcript, 'PE0', ~v1, InitCommit )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_PE0_Receive_Nonce:
+   [ Init_Stage0_End( ~rid, transcript, 'PE0', ~v0, RespCommit ), In( ~v1 )
+   ]
+  --[ Eq( commit(~v1), RespCommit ) ]->
+   [
+   Out_OOB( <'Initiator', ~rid>, 'User',
+            <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+   ),
+   Init_PE0_Wait_User( ~rid, transcript, 'PE0', ~v0, ~v1,
+                       hash(<transcript, 'PE0', ~v0, ~v1>)
+   ),
+   Init_Authentication_Begin( ~rid, hash(<transcript, 'PE0', ~v0, ~v1>),
+                              <transcript, 'PE0'>
+   )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Resp_PE0_Start_Auth:
+   [
+   Resp_PE0_Awaiting_Passkey( ~rid, transcript, 'PE0', ~v1, InitCommit ),
+   In_OOB( 'User', <'Responder', ~rid>, <'Entry', hash_of_transcript_v0_v1>
+   )
+   ]
+  -->
+   [
+   Resp_PE0_Wait_Confirm( ~rid, transcript, 'PE0', ~v1, InitCommit,
+                          hash_of_transcript_v0_v1
+   ),
+   Resp_Authentication_Begin( ~rid, hash_of_transcript_v0_v1,
+                              <transcript, 'PE0'>
+   )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_PE0_Finish:
+   [
+   Init_PE0_Wait_User( ~rid, transcript, 'PE0', ~v0, ~v1,
+                       hash_of_transcript_v0_v1
+   ),
+   Init_Authentication_End( ~rid, hash_of_transcript_v0_v1,
+                            <transcript, 'PE0'>
+   )
+   ]
+  --[ Init_Success( ~rid, transcript, 'PE0' ) ]->
+   [ Out( ~v0 ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Resp_PE0_Finish:
+   [
+   Resp_PE0_Wait_Confirm( ~rid, transcript, 'PE0', ~v1, InitCommit,
+                          hash_of_transcript_v0_v1
+   ),
+   Resp_Authentication_End( ~rid, hash_of_transcript_v0_v1,
+                            <transcript, 'PE0'>
+   ),
+   In( ~v0 )
+   ]
+  --[
+  Eq( commit(~v0), InitCommit ),
+  Eq( hash_of_transcript_v0_v1, hash(<transcript, 'PE0', ~v0, ~v1>) ),
+  Resp_Success( ~rid, transcript, 'PE0' )
+  ]->
+   [ ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_PE1_Decommit:
+   [ Init_Stage0_End( ~rid, transcript, 'PE1', ~v0, RespCommit ) ]
+  -->
+   [
+   Out( ~v0 ), Out_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ),
+   Init_PE1_Awaiting_Passkey( ~rid, transcript, 'PE1', ~v0, RespCommit )
+   ]
+
+  // loop breaker: [0]
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Resp_PE1_Receive_Nonce:
+   [ Resp_Stage0_End( ~rid, transcript, 'PE1', ~v1, InitCommit ), In( ~v0 )
+   ]
+  --[ Eq( commit(~v0), InitCommit ) ]->
+   [
+   Out_OOB( <'Responder', ~rid>, 'User',
+            <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
+   ),
+   Resp_PE1_Wait_User( ~rid, transcript, 'PE1', ~v0, ~v1,
+                       hash(<transcript, 'PE1', ~v0, ~v1>)
+   ),
+   Init_Authentication_Begin( ~rid, hash(<transcript, 'PE1', ~v0, ~v1>),
+                              <transcript, 'PE1'>
+   )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_PE1_Receive_User_And_Start_PAKE:
+   [
+   Init_PE1_Awaiting_Passkey( ~rid, transcript, 'PE1', ~v0, RespCommit ),
+   In_OOB( 'User', <'Initiator', ~rid>, <'Entry', hash_of_transcript_v0_v1>
+   )
+   ]
+  -->
+   [
+   Init_PE1_Wait_Confirm( ~rid, transcript, 'PE1', ~v0, RespCommit,
+                          hash_of_transcript_v0_v1
+   ),
+   Resp_Authentication_Begin( ~rid, hash_of_transcript_v0_v1,
+                              <transcript, 'PE1'>
+   )
+   ]
+
+  // loop breaker: [1]
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Resp_PE1_Finish:
+   [
+   Resp_PE1_Wait_User( ~rid, transcript, 'PE1', ~v0, ~v1,
+                       hash_of_transcript_v0_v1
+   ),
+   Init_Authentication_End( ~rid, hash_of_transcript_v0_v1,
+                            <transcript, 'PE1'>
+   )
+   ]
+  --[ Resp_Success( ~rid, transcript, 'PE1' ) ]->
+   [ Out( ~v1 ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Init_PE1_Finish:
+   [
+   Init_PE1_Wait_Confirm( ~rid, transcript, 'PE1', ~v0, RespCommit,
+                          hash_of_transcript_v0_v1
+   ),
+   Resp_Authentication_End( ~rid, hash_of_transcript_v0_v1,
+                            <transcript, 'PE1'>
+   ),
+   In( ~v1 )
+   ]
+  --[
+  Eq( commit(~v1), RespCommit ),
+  Eq( hash_of_transcript_v0_v1, hash(<transcript, 'PE1', ~v0, ~v1>) ),
+  Init_Success( ~rid, transcript, 'PE1' )
+  ]->
+   [ ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) User_NC[color=#9aff9a]:
+   [
+   In_OOB( <'Initiator', ~ridi>, 'User', <'Display', num> ),
+   In_OOB( <'Responder', ~ridr>, 'User', <'Display', num> )
+   ]
+  --[
+  User_NC_Interaction( ~ridi, ~ridr ), User_Interaction( ~ridi ),
+  User_Interaction( ~ridr )
+  ]->
+   [
+   Out_OOB( 'User', <'Initiator', ~ridi>, <'Pair', num> ),
+   Out_OOB( 'User', <'Responder', ~ridr>, <'Pair', num> )
+   ]
+
+  // loop breakers: [0,1]
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) User_PE_InitToResp[color=#9aff9a]:
+   [
+   In_OOB( <'Initiator', ~ridi>, 'User', <'Display', num> ),
+   In_OOB( <'Responder', ~ridr>, 'User', 'Numpad' )
+   ]
+  --[
+  User_PE_InitToResp_Interaction( ~ridi, ~ridr ),
+  User_Interaction( ~ridi ), User_Interaction( ~ridr )
+  ]->
+   [
+   Out_OOB( 'User', <'Initiator', ~ridi>, <'Pair', num> ),
+   Out_OOB( 'User', <'Responder', ~ridr>, <'Entry', num> )
+   ]
+
+  // loop breakers: [0,1]
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) User_PE_RespToInit[color=#9aff9a]:
+   [
+   In_OOB( <'Initiator', ~ridi>, 'User', 'Numpad' ),
+   In_OOB( <'Responder', ~ridr>, 'User', <'Display', num> )
+   ]
+  --[
+  User_PE_RespToInit_Interaction( ~ridi, ~ridr ),
+  User_Interaction( ~ridi ), User_Interaction( ~ridr )
+  ]->
+   [
+   Out_OOB( 'User', <'Initiator', ~ridi>, <'Entry', num> ),
+   Out_OOB( 'User', <'Responder', ~ridr>, <'Pair', num> )
+   ]
+
+  // loop breakers: [0,1]
+  /* has exactly the trivial AC variant */
+
+lemma NC_Executable:
+  exists-trace
+  "∃ transcript ridi ridr #i1 #i2 #i3 #i4.
+    (((Init_Running( ridi, transcript, 'NC' ) @ #i1) ∧
+      (Resp_Running( ridr, transcript, 'NC' ) @ #i2)) ∧
+     (Init_Success( ridi, transcript, 'NC' ) @ #i3)) ∧
+    (Resp_Success( ridr, transcript, 'NC' ) @ #i4)"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ transcript ridi ridr #i1 #i2 #i3 #i4.
+  (Init_Running( ridi, transcript, 'NC' ) @ #i1) ∧
+  (Resp_Running( ridr, transcript, 'NC' ) @ #i2) ∧
+  (Init_Success( ridi, transcript, 'NC' ) @ #i3) ∧
+  (Resp_Success( ridr, transcript, 'NC' ) @ #i4)"
+*/
+simplify
+solve( Init_Idle( ) ▶₀ #i1 )
+  case Init
+  solve( Resp_Idle( ) ▶₀ #i2 )
+    case Init
+    solve( Init_Success( ~rid, transcript, 'NC' ) @ #i3 )
+      case Init_Numeric_Comparison_Check_Timer
+      solve( Init_Timer_Not_Elapased( ~rid ) ▶₀ #i3 )
+        case Init_Start_Run
+        solve( Init_NC_Complete( ~rid, transcript, 'NC' ) ▶₁ #i3 )
+          case Init_Numeric_Comparison_Receive_User_Confirmation_Again_case_1
+          solve( Resp_Success( ~rid.1, transcript, 'NC' ) @ #i4 )
+            case Resp_Numeric_Comparison_Receive_User_Confirmation_Again
+            solve( Resp_Timer_Not_Elapased( ~rid.1 ) ▶₀ #i4 )
+              case Resp_Start_Run
+              solve( Resp_NC_Wait_User1( ~rid.1, transcript, 'NC', ~v0, ~v1 ) ▶₁ #i4 )
+                case Resp_Numeric_Comparison_Send_User_Confirmation1
+                solve( In_OOB( 'User', <'Responder', ~rid.1>,
+                               <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                       ) ▶₂ #i4 )
+                  case send_and_receive_OOB_case_1
+                  solve( Init_NC_Receive_User( ~rid, transcript, 'NC', ~v0.1, ~v1.1
+                         ) ▶₀ #vr.2 )
+                    case Init_Numeric_Comparison_Receive_User_Confirmation_case_1
+                    solve( In_OOB( <'Initiator', ~rid>, 'User',
+                                   <'Display', hash(<transcript, 'NC', ~v0.1, ~v1.1, '1'>)>
+                           ) ▶₀ #vr.4 )
+                      case send_and_receive_OOB
+                      solve( In_OOB( <'Responder', ~ridr>, 'User',
+                                     <'Display', hash(<transcript, 'NC', ~v0.1, ~v1.1, '1'>)>
+                             ) ▶₁ #vr.4 )
+                        case send_and_receive_OOB
+                        solve( In_OOB( 'User', <'Responder', ~ridr>,
+                                       <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                               ) ▶₁ #vr.6 )
+                          case send_and_receive_OOB_case_1
+                          solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                                         <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                                 ) ▶₀ #vr.10 )
+                            case send_and_receive_OOB
+                            solve( In_OOB( <'Responder', ~ridr>, 'User',
+                                           <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                                   ) ▶₁ #vr.10 )
+                              case send_and_receive_OOB
+                              solve( In_OOB( <'Initiator', ~rid>, 'User',
+                                             <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                                     ) ▶₀ #vr.14 )
+                                case send_and_receive_OOB
+                                solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                                               <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                                       ) ▶₁ #vr.14 )
+                                  case send_and_receive_OOB
+                                  solve( Init_NC_Receive_User( ~rid, transcript, 'NC', ~v0, ~v1
+                                         ) ▶₀ #vr.18 )
+                                    case Init_Numeric_Comparison_Receive_User_Confirmation
+                                    solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                                                   <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                                           ) ▶₀ #vr.20 )
+                                      case send_and_receive_OOB
+                                      solve( !KU( ~v0 ) @ #vk.3 )
+                                        case Init_Numeric_Comparison_Send_Nonce
+                                        solve( !KU( ~v1 ) @ #vk.5 )
+                                          case Resp_Numeric_Comparison_Send_Nonce
+                                          solve( !KU( commit(~v0) ) @ #vk.5 )
+                                            case Init_Send_Commit
+                                            solve( !KU( commit(~v1) ) @ #vk.6 )
+                                              case Resp_Send_Commit
+                                              SOLVED // trace found
+                                            qed
+                                          qed
+                                        qed
+                                      qed
+                                    qed
+                                  qed
+                                qed
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma PE0_Executable:
+  exists-trace
+  "∃ transcript ridi ridr #i1 #i2 #i3 #i4.
+    (((Init_Running( ridi, transcript, 'PE0' ) @ #i1) ∧
+      (Resp_Running( ridr, transcript, 'PE0' ) @ #i2)) ∧
+     (Init_Success( ridi, transcript, 'PE0' ) @ #i3)) ∧
+    (Resp_Success( ridr, transcript, 'PE0' ) @ #i4)"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ transcript ridi ridr #i1 #i2 #i3 #i4.
+  (Init_Running( ridi, transcript, 'PE0' ) @ #i1) ∧
+  (Resp_Running( ridr, transcript, 'PE0' ) @ #i2) ∧
+  (Init_Success( ridi, transcript, 'PE0' ) @ #i3) ∧
+  (Resp_Success( ridr, transcript, 'PE0' ) @ #i4)"
+*/
+simplify
+solve( Init_Idle( ) ▶₀ #i1 )
+  case Init
+  solve( Resp_Idle( ) ▶₀ #i2 )
+    case Init
+    solve( Init_Success( ~rid, transcript, 'PE0' ) @ #i3 )
+      case Init_PE0_Finish
+      solve( Init_PE0_Wait_User( ~rid, transcript, 'PE0', ~v0, ~v1,
+                                 hash_of_transcript_v0_v1
+             ) ▶₀ #i3 )
+        case Init_PE0_Receive_Nonce
+        solve( Init_Authentication_End( ~rid,
+                                        hash(<transcript, 'PE0', ~v0, ~v1>), <transcript, 'PE0'>
+               ) ▶₁ #i3 )
+          case Both_Parties_Know_Password
+          solve( Resp_Success( ~rid.1, transcript, 'PE0' ) @ #i4 )
+            case Resp_PE0_Finish
+            solve( Resp_PE0_Wait_Confirm( ~rid.1, transcript, 'PE0', ~v1.1,
+                                          commit(~v0.1), hash(<transcript, 'PE0', ~v0.1, ~v1.1>)
+                   ) ▶₀ #i4 )
+              case Resp_PE0_Start_Auth
+              solve( Resp_Authentication_End( ~rid.1,
+                                              hash(<transcript, 'PE0', ~v0, ~v1>), <transcript, 'PE0'>
+                     ) ▶₁ #i4 )
+                case Both_Parties_Know_Password
+                solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                               <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+                       ) ▶₀ #vr.9 )
+                  case send_and_receive_OOB
+                  solve( In_OOB( <'Responder', ~rid.1>, 'User', 'Numpad' ) ▶₁ #vr.9 )
+                    case send_and_receive_OOB
+                    solve( !KU( ~v1 ) @ #vk.3 )
+                      case Resp_PE0_Decommit
+                      solve( !KU( ~v0 ) @ #vk.6 )
+                        case Init_PE0_Finish
+                        solve( !KU( commit(~v1) ) @ #vk.5 )
+                          case Resp_Send_Commit
+                          solve( !KU( commit(~v0) ) @ #vk.6 )
+                            case Init_Send_Commit
+                            SOLVED // trace found
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma PE1_Executable:
+  exists-trace
+  "∃ transcript ridi ridr #i1 #i2 #i3 #i4.
+    (((Init_Running( ridi, transcript, 'PE1' ) @ #i1) ∧
+      (Resp_Running( ridr, transcript, 'PE1' ) @ #i2)) ∧
+     (Init_Success( ridi, transcript, 'PE1' ) @ #i3)) ∧
+    (Resp_Success( ridr, transcript, 'PE1' ) @ #i4)"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ transcript ridi ridr #i1 #i2 #i3 #i4.
+  (Init_Running( ridi, transcript, 'PE1' ) @ #i1) ∧
+  (Resp_Running( ridr, transcript, 'PE1' ) @ #i2) ∧
+  (Init_Success( ridi, transcript, 'PE1' ) @ #i3) ∧
+  (Resp_Success( ridr, transcript, 'PE1' ) @ #i4)"
+*/
+simplify
+solve( Init_Idle( ) ▶₀ #i1 )
+  case Init
+  solve( Resp_Idle( ) ▶₀ #i2 )
+    case Init
+    solve( Init_Success( ~rid, transcript, 'PE1' ) @ #i3 )
+      case Init_PE1_Finish
+      solve( Init_PE1_Wait_Confirm( ~rid, transcript, 'PE1', ~v0, commit(~v1),
+                                    hash(<transcript, 'PE1', ~v0, ~v1>)
+             ) ▶₀ #i3 )
+        case Init_PE1_Receive_User_And_Start_PAKE
+        solve( Resp_Authentication_End( ~rid,
+                                        hash(<transcript, 'PE1', ~v0, ~v1>), <transcript, 'PE1'>
+               ) ▶₁ #i3 )
+          case Both_Parties_Know_Password
+          solve( Resp_Success( ~rid.1, transcript, 'PE1' ) @ #i4 )
+            case Resp_PE1_Finish
+            solve( Resp_PE1_Wait_User( ~rid.1, transcript, 'PE1', ~v0.1, ~v1.1,
+                                       hash_of_transcript_v0_v1
+                   ) ▶₀ #i4 )
+              case Resp_PE1_Receive_Nonce
+              solve( Init_Authentication_End( ~rid.1,
+                                              hash(<transcript, 'PE1', ~v0, ~v1>), <transcript, 'PE1'>
+                     ) ▶₁ #i4 )
+                case Both_Parties_Know_Password
+                solve( In_OOB( 'User', <'Initiator', ~rid>,
+                               <'Entry', hash(<transcript, 'PE1', ~v0, ~v1>)>
+                       ) ▶₁ #vr.1 )
+                  case send_and_receive_OOB
+                  solve( Init_Stage0_End( ~rid, transcript, 'PE1', ~v0, commit(~v1)
+                         ) ▶₀ #vr.2 )
+                    case Init_Receive_Commit
+                    solve( In_OOB( 'User', <'Initiator', ~rid>,
+                                   <'Entry', hash(<transcript, 'PE1', ~v0, ~v1>)>
+                           ) ▶₁ #vr.5 )
+                      case send_and_receive_OOB
+                      solve( Init_Stage0_End( ~rid, transcript, 'PE1', ~v0.1, RespCommit
+                             ) ▶₀ #vr.7 )
+                        case Init_Receive_Commit
+                        solve( In_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ) ▶₀ #vr.7 )
+                          case send_and_receive_OOB
+                          solve( In_OOB( <'Responder', ~ridr>, 'User',
+                                         <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
+                                 ) ▶₁ #vr.7 )
+                            case send_and_receive_OOB
+                            solve( Init_Stage0_End( ~rid, transcript.1, 'PE1', ~v0.1, RespCommit
+                                   ) ▶₀ #vr.11 )
+                              case Init_Receive_Commit
+                              solve( !KU( ~v1 ) @ #vk.3 )
+                                case Resp_PE1_Finish
+                                solve( !KU( ~v0 ) @ #vk.4 )
+                                  case Init_PE1_Decommit
+                                  solve( Init_Stage0_End( ~rid.1, transcript.1, 'PE1', ~v0, RespCommit
+                                         ) ▶₀ #vr.12 )
+                                    case Init_Receive_Commit
+                                    solve( !KU( commit(~v0) ) @ #vk.5 )
+                                      case Init_Send_Commit
+                                      solve( !KU( commit(~v1) ) @ #vk.6 )
+                                        case Resp_Send_Commit
+                                        SOLVED // trace found
+                                      qed
+                                    qed
+                                  qed
+                                qed
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+rule (modulo E) Initiator_Consume_Timer:
+   [ Init_Timer_Not_Elapased( ~ridi ) ] --> [ Init_Consumed_Timer( ~ridi ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Retry_Initiator_PE1:
+   [
+   Init_Timer_Not_Elapased( ~rid ), Resp_Timer_Not_Elapased( ~ridr ),
+   Init_PE1_Wait_Confirm( ~rid, transcript, 'PE1', ~v0, RespCommit,
+                          hash_of_transcript_v0_v1
+   )
+   ]
+  --[ Init_Retry_PE1( ), Init_Retry( ~rid ) ]->
+   [ Resp_Timeout_Elapsed( ~ridr ), Init_Idle( ) ]
+
+  // loop breaker: [0]
+  /* has exactly the trivial AC variant */
+
+lemma Init_Retry_PE1_Executable:
+  exists-trace "∃ #i. Init_Retry_PE1( ) @ #i"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ #i. (Init_Retry_PE1( ) @ #i)"
+*/
+simplify
+solve( Resp_Timer_Not_Elapased( ~ridr ) ▶₁ #i )
+  case Resp_Start_Run
+  solve( Init_PE1_Wait_Confirm( ~rid, transcript, 'PE1', ~v0, RespCommit,
+                                hash_of_transcript_v0_v1
+         ) ▶₂ #i )
+    case Init_PE1_Receive_User_And_Start_PAKE
+    solve( Init_Timer_Not_Elapased( ~rid ) ▶₀ #i )
+      case Init_Start_Run_case_1
+      solve( In_OOB( 'User', <'Initiator', ~rid>,
+                     <'Entry', hash_of_transcript_v0_v1>
+             ) ▶₁ #vr.2 )
+        case send_and_receive_OOB
+        solve( Init_Stage0_End( ~rid, transcript, 'PE1', ~v0, RespCommit
+               ) ▶₀ #vr.3 )
+          case Init_Receive_Commit
+          solve( In_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ) ▶₀ #vr.6 )
+            case send_and_receive_OOB
+            solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                           <'Display', hash_of_transcript_v0_v1>
+                   ) ▶₁ #vr.6 )
+              case send_and_receive_OOB_case_1
+              solve( Init_Stage0_End( ~rid, transcript.2, 'PE1', ~v0.2, RespCommit.1
+                     ) ▶₀ #vr.10 )
+                case Init_Receive_Commit
+                solve( !KU( ~v0.1 ) @ #vk.7 )
+                  case Init_PE1_Decommit
+                  solve( Init_Stage0_End( ~rid.1, transcript.2, 'PE1', ~v0.1, RespCommit.1
+                         ) ▶₀ #vr.13 )
+                    case Init_Receive_Commit_case_1
+                    solve( !KU( commit(~v0) ) @ #vk.8 )
+                      case Init_Send_Commit
+                      SOLVED // trace found
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma No_Interaction_After_Init_Retry [reuse, use_induction]:
+  all-traces
+  "∀ rid #i.
+    (Init_Retry( rid ) @ #i) ⇒
+    (¬(∃ #j. (User_Interaction( rid ) @ #j) ∧ (#i < #j)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ rid #i.
+  (Init_Retry( rid ) @ #i)
+ ∧
+  ∃ #j. (User_Interaction( rid ) @ #j) ∧ #i < #j"
+*/
+induction
+  case empty_trace
+  by contradiction /* from formulas */
+next
+  case non_empty_trace
+  solve( Resp_Timer_Not_Elapased( ~ridr ) ▶₁ #i )
+    case Resp_Start_Run
+    solve( Init_PE1_Wait_Confirm( ~rid, transcript, 'PE1', ~v0, RespCommit,
+                                  hash_of_transcript_v0_v1
+           ) ▶₂ #i )
+      case Init_PE1_Receive_User_And_Start_PAKE
+      solve( User_Interaction( ~rid ) @ #j )
+        case User_NC_case_1
+        solve( Init_Timer_Not_Elapased( ~rid ) ▶₀ #i )
+          case Init_Start_Run_case_1
+          solve( In_OOB( 'User', <'Initiator', ~rid>,
+                         <'Entry', hash_of_transcript_v0_v1>
+                 ) ▶₁ #vr.2 )
+            case send_and_receive_OOB
+            solve( Init_Stage0_End( ~rid, transcript, 'PE1', ~v0, RespCommit
+                   ) ▶₀ #vr.3 )
+              case Init_Receive_Commit
+              solve( In_OOB( <'Initiator', ~rid>, 'User', <'Display', num> ) ▶₀ #j )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                               <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1, '1'>)>
+                       ) ▶₁ #j )
+                  case send_and_receive_OOB
+                  solve( In_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ) ▶₀ #vr.6 )
+                    case send_and_receive_OOB
+                    solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                                   <'Display', hash_of_transcript_v0_v1>
+                           ) ▶₁ #vr.6 )
+                      case send_and_receive_OOB
+                      by solve( Init_NC_Receive_User( ~rid, transcript.1, 'NC', ~v0.1, ~v1
+                                ) ▶₀ #vr.10 )
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        next
+          case Init_Start_Run_case_2
+          by contradiction /* cyclic */
+        qed
+      next
+        case User_NC_case_2
+        solve( Init_Timer_Not_Elapased( ~rid ) ▶₀ #i )
+          case Init_Start_Run_case_1
+          solve( In_OOB( 'User', <'Initiator', ~rid>,
+                         <'Entry', hash_of_transcript_v0_v1>
+                 ) ▶₁ #vr.2 )
+            case send_and_receive_OOB
+            solve( Init_Stage0_End( ~rid, transcript, 'PE1', ~v0, RespCommit
+                   ) ▶₀ #vr.3 )
+              case Init_Receive_Commit
+              solve( In_OOB( <'Initiator', ~ridi>, 'User', <'Display', num> ) ▶₀ #j )
+                case send_and_receive_OOB_case_1
+                by solve( In_OOB( <'Responder', ~rid>, 'User',
+                                  <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1, '0'>)>
+                          ) ▶₁ #j )
+              next
+                case send_and_receive_OOB_case_2
+                by solve( In_OOB( <'Responder', ~rid>, 'User',
+                                  <'Display', hash(<transcript.1, 'NC', ~v0.1, ~v1, '1'>)>
+                          ) ▶₁ #j )
+              next
+                case send_and_receive_OOB_case_3
+                by solve( In_OOB( <'Responder', ~rid>, 'User',
+                                  <'Display', hash(<transcript.1, 'PE0', ~v0.1, ~v1>)>
+                          ) ▶₁ #j )
+              qed
+            qed
+          qed
+        next
+          case Init_Start_Run_case_2
+          by contradiction /* cyclic */
+        qed
+      next
+        case User_PE_InitToResp_case_1
+        solve( Init_Timer_Not_Elapased( ~rid ) ▶₀ #i )
+          case Init_Start_Run_case_1
+          solve( In_OOB( 'User', <'Initiator', ~rid>,
+                         <'Entry', hash_of_transcript_v0_v1>
+                 ) ▶₁ #vr.2 )
+            case send_and_receive_OOB
+            solve( Init_Stage0_End( ~rid, transcript, 'PE1', ~v0, RespCommit
+                   ) ▶₀ #vr.3 )
+              case Init_Receive_Commit
+              solve( In_OOB( <'Initiator', ~rid>, 'User', <'Display', num> ) ▶₀ #j )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr.1>, 'User', 'Numpad' ) ▶₁ #j )
+                  case send_and_receive_OOB
+                  solve( In_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ) ▶₀ #vr.6 )
+                    case send_and_receive_OOB
+                    by solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                                      <'Display', hash_of_transcript_v0_v1>
+                              ) ▶₁ #vr.6 )
+                  qed
+                qed
+              qed
+            qed
+          qed
+        next
+          case Init_Start_Run_case_2
+          by contradiction /* cyclic */
+        qed
+      next
+        case User_PE_InitToResp_case_2
+        solve( Init_Timer_Not_Elapased( ~rid ) ▶₀ #i )
+          case Init_Start_Run_case_1
+          solve( In_OOB( 'User', <'Initiator', ~rid>,
+                         <'Entry', hash_of_transcript_v0_v1>
+                 ) ▶₁ #vr.2 )
+            case send_and_receive_OOB
+            solve( Init_Stage0_End( ~rid, transcript, 'PE1', ~v0, RespCommit
+                   ) ▶₀ #vr.3 )
+              case Init_Receive_Commit
+              solve( In_OOB( <'Initiator', ~ridi>, 'User', <'Display', num> ) ▶₀ #j )
+                case send_and_receive_OOB_case_1
+                by solve( In_OOB( <'Responder', ~rid>, 'User', 'Numpad' ) ▶₁ #j )
+              next
+                case send_and_receive_OOB_case_2
+                by solve( In_OOB( <'Responder', ~rid>, 'User', 'Numpad' ) ▶₁ #j )
+              next
+                case send_and_receive_OOB_case_3
+                by solve( In_OOB( <'Responder', ~rid>, 'User', 'Numpad' ) ▶₁ #j )
+              qed
+            qed
+          qed
+        next
+          case Init_Start_Run_case_2
+          by contradiction /* cyclic */
+        qed
+      next
+        case User_PE_RespToInit_case_1
+        solve( Init_Timer_Not_Elapased( ~rid ) ▶₀ #i )
+          case Init_Start_Run_case_1
+          solve( In_OOB( 'User', <'Initiator', ~rid>,
+                         <'Entry', hash_of_transcript_v0_v1>
+                 ) ▶₁ #vr.2 )
+            case send_and_receive_OOB
+            solve( Init_Stage0_End( ~rid, transcript, 'PE1', ~v0, RespCommit
+                   ) ▶₀ #vr.3 )
+              case Init_Receive_Commit
+              solve( In_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ) ▶₀ #j )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr.1>, 'User', <'Display', num> ) ▶₁ #j )
+                  case send_and_receive_OOB_case_1
+                  solve( In_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ) ▶₀ #vr.6 )
+                    case send_and_receive_OOB
+                    solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                                   <'Display', hash_of_transcript_v0_v1>
+                           ) ▶₁ #vr.6 )
+                      case send_and_receive_OOB_case_1
+                      by contradiction /* cyclic */
+                    next
+                      case send_and_receive_OOB_case_2
+                      solve( Init_Stage0_End( ~rid, transcript.2, 'PE1', ~v0.2, RespCommit.1
+                             ) ▶₀ #vr.10 )
+                        case Init_Receive_Commit
+                        by solve( Init_Stage0_End( ~rid, transcript.2, 'PE1', ~v0.2, RespCommit.1
+                                  ) ▶₀ #vr.14 )
+                      qed
+                    qed
+                  qed
+                next
+                  case send_and_receive_OOB_case_2
+                  solve( In_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ) ▶₀ #vr.6 )
+                    case send_and_receive_OOB
+                    solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                                   <'Display', hash_of_transcript_v0_v1>
+                           ) ▶₁ #vr.6 )
+                      case send_and_receive_OOB_case_1
+                      solve( Init_Stage0_End( ~rid, transcript.2, 'PE1', ~v0.2, RespCommit.1
+                             ) ▶₀ #vr.10 )
+                        case Init_Receive_Commit
+                        solve( In_OOB( 'User', <'Responder', ~ridr>,
+                                       <'Pair', hash(<transcript.1, 'NC', ~v0.1, ~v1, '0'>)>
+                               ) ▶₁ #vr.12 )
+                          case send_and_receive_OOB_case_1
+                          by solve( Init_Stage0_End( ~rid, transcript.2, 'PE1', ~v0.2, RespCommit.1
+                                    ) ▶₀ #vr.16 )
+                        next
+                          case send_and_receive_OOB_case_2
+                          by solve( Init_Stage0_End( ~rid, transcript.2, 'PE1', ~v0.2, RespCommit.1
+                                    ) ▶₀ #vr.16 )
+                        qed
+                      qed
+                    next
+                      case send_and_receive_OOB_case_2
+                      by contradiction /* cyclic */
+                    qed
+                  qed
+                next
+                  case send_and_receive_OOB_case_3
+                  solve( In_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ) ▶₀ #vr.6 )
+                    case send_and_receive_OOB
+                    solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                                   <'Display', hash_of_transcript_v0_v1>
+                           ) ▶₁ #vr.6 )
+                      case send_and_receive_OOB
+                      by contradiction /* cyclic */
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        next
+          case Init_Start_Run_case_2
+          by contradiction /* cyclic */
+        qed
+      next
+        case User_PE_RespToInit_case_2
+        solve( Init_Timer_Not_Elapased( ~rid ) ▶₀ #i )
+          case Init_Start_Run_case_1
+          solve( In_OOB( 'User', <'Initiator', ~rid>,
+                         <'Entry', hash_of_transcript_v0_v1>
+                 ) ▶₁ #vr.2 )
+            case send_and_receive_OOB
+            solve( Init_Stage0_End( ~rid, transcript, 'PE1', ~v0, RespCommit
+                   ) ▶₀ #vr.3 )
+              case Init_Receive_Commit
+              solve( In_OOB( <'Initiator', ~ridi>, 'User', 'Numpad' ) ▶₀ #j )
+                case send_and_receive_OOB
+                by solve( In_OOB( <'Responder', ~rid>, 'User', <'Display', num> ) ▶₁ #j )
+              qed
+            qed
+          qed
+        next
+          case Init_Start_Run_case_2
+          by contradiction /* cyclic */
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma Initiator_Injective_Authentication [reuse]:
+  all-traces
+  "∀ ridi transcript method #i.
+    (Init_Success( ridi, transcript, method ) @ #i) ⇒
+    (∃ ridr #j. (Resp_Running( ridr, transcript, method ) @ #j) ∧ (#j < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ ridi transcript method #i.
+  (Init_Success( ridi, transcript, method ) @ #i)
+ ∧
+  ∀ ridr #j. (Resp_Running( ridr, transcript, method ) @ #j) ⇒ ¬(#j < #i)"
+*/
+simplify
+solve( Init_Success( ridi, transcript, method ) @ #i )
+  case Init_Numeric_Comparison_Check_Timer
+  solve( Init_Timer_Not_Elapased( ~rid ) ▶₀ #i )
+    case Init_Start_Run_case_1
+    solve( Init_NC_Complete( ~rid, transcript, 'NC' ) ▶₁ #i )
+      case Init_Numeric_Comparison_Receive_User_Confirmation_Again_case_1
+      solve( Init_NC_Receive_User( ~rid, transcript, 'NC', ~v0, ~v1
+             ) ▶₀ #vr.3 )
+        case Init_Numeric_Comparison_Receive_User_Confirmation_case_1
+        solve( In_OOB( <'Initiator', ~rid>, 'User',
+                       <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+               ) ▶₀ #vr.5 )
+          case send_and_receive_OOB
+          solve( In_OOB( <'Responder', ~ridr>, 'User',
+                         <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                 ) ▶₁ #vr.5 )
+            case send_and_receive_OOB
+            by contradiction /* from formulas */
+          qed
+        qed
+      next
+        case Init_Numeric_Comparison_Receive_User_Confirmation_case_2
+        solve( In_OOB( <'Initiator', ~rid>, 'User',
+                       <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+               ) ▶₀ #vr.5 )
+          case send_and_receive_OOB
+          solve( In_OOB( <'Responder', ~ridr>, 'User',
+                         <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                 ) ▶₁ #vr.5 )
+            case send_and_receive_OOB
+            by contradiction /* from formulas */
+          qed
+        qed
+      qed
+    next
+      case Init_Numeric_Comparison_Receive_User_Confirmation_Again_case_2
+      solve( Init_NC_Receive_User( ~rid, transcript, 'NC', ~v0, ~v1
+             ) ▶₀ #vr.3 )
+        case Init_Numeric_Comparison_Receive_User_Confirmation_case_1
+        solve( In_OOB( <'Initiator', ~rid>, 'User',
+                       <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+               ) ▶₀ #vr.5 )
+          case send_and_receive_OOB
+          solve( In_OOB( <'Responder', ~ridr>, 'User', 'Numpad' ) ▶₁ #vr.5 )
+            case send_and_receive_OOB
+            solve( In_OOB( <'Initiator', ~rid>, 'User',
+                           <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                   ) ▶₀ #vr.10 )
+              case send_and_receive_OOB
+              by solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                                <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                        ) ▶₁ #vr.10 )
+            qed
+          qed
+        qed
+      next
+        case Init_Numeric_Comparison_Receive_User_Confirmation_case_2
+        solve( In_OOB( <'Initiator', ~rid>, 'User',
+                       <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+               ) ▶₀ #vr.5 )
+          case send_and_receive_OOB
+          solve( In_OOB( <'Responder', ~ridr>, 'User', 'Numpad' ) ▶₁ #vr.5 )
+            case send_and_receive_OOB
+            solve( In_OOB( <'Initiator', ~rid>, 'User',
+                           <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                   ) ▶₀ #vr.10 )
+              case send_and_receive_OOB
+              by solve( In_OOB( <'Responder', ~ridr.1>, 'User', 'Numpad' ) ▶₁ #vr.10 )
+            qed
+          qed
+        qed
+      qed
+    qed
+  next
+    case Init_Start_Run_case_2
+    solve( Init_NC_Complete( ~rid, transcript, 'NC' ) ▶₁ #i )
+      case Init_Numeric_Comparison_Receive_User_Confirmation_Again_case_1
+      solve( Init_Timer_Not_Elapased( ~rid.1 ) ▶₀ #vr.1 )
+        case Init_Start_Run
+        solve( In_OOB( 'User', <'Initiator', ~rid.1>,
+                       <'Entry', hash_of_transcript_v0_v1>
+               ) ▶₁ #vr.3 )
+          case send_and_receive_OOB
+          solve( Init_Stage0_End( ~rid.1, transcript.2, 'PE1', ~v0, RespCommit
+                 ) ▶₀ #vr.5 )
+            case Init_Receive_Commit
+            solve( Init_NC_Receive_User( ~rid, transcript, 'NC', ~v0.1, ~v1
+                   ) ▶₀ #vr.7 )
+              case Init_Numeric_Comparison_Receive_User_Confirmation_case_1
+              solve( In_OOB( <'Initiator', ~rid>, 'User',
+                             <'Display', hash(<transcript, 'NC', ~v0.1, ~v1, '1'>)>
+                     ) ▶₀ #vr.9 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                               <'Display', hash(<transcript, 'NC', ~v0.1, ~v1, '1'>)>
+                       ) ▶₁ #vr.9 )
+                  case send_and_receive_OOB
+                  by contradiction /* from formulas */
+                qed
+              qed
+            next
+              case Init_Numeric_Comparison_Receive_User_Confirmation_case_2
+              solve( In_OOB( <'Initiator', ~rid>, 'User',
+                             <'Display', hash(<transcript, 'NC', ~v0.1, ~v1, '1'>)>
+                     ) ▶₀ #vr.9 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                               <'Display', hash(<transcript, 'NC', ~v0.1, ~v1, '1'>)>
+                       ) ▶₁ #vr.9 )
+                  case send_and_receive_OOB
+                  by contradiction /* from formulas */
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case Init_Numeric_Comparison_Receive_User_Confirmation_Again_case_2
+      solve( Init_Timer_Not_Elapased( ~rid.1 ) ▶₀ #vr.1 )
+        case Init_Start_Run
+        solve( In_OOB( 'User', <'Initiator', ~rid.1>,
+                       <'Entry', hash_of_transcript_v0_v1>
+               ) ▶₁ #vr.3 )
+          case send_and_receive_OOB
+          solve( Init_Stage0_End( ~rid.1, transcript.2, 'PE1', ~v0, RespCommit
+                 ) ▶₀ #vr.5 )
+            case Init_Receive_Commit
+            solve( Init_NC_Receive_User( ~rid, transcript, 'NC', ~v0.1, ~v1
+                   ) ▶₀ #vr.7 )
+              case Init_Numeric_Comparison_Receive_User_Confirmation_case_1
+              solve( In_OOB( <'Initiator', ~rid>, 'User',
+                             <'Display', hash(<transcript, 'NC', ~v0.1, ~v1, '1'>)>
+                     ) ▶₀ #vr.9 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr.1>, 'User', 'Numpad' ) ▶₁ #vr.9 )
+                  case send_and_receive_OOB
+                  solve( In_OOB( <'Initiator', ~rid.1>, 'User', 'Numpad' ) ▶₀ #vr.12 )
+                    case send_and_receive_OOB
+                    by solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                                      <'Display', hash_of_transcript_v0_v1>
+                              ) ▶₁ #vr.12 )
+                  qed
+                qed
+              qed
+            next
+              case Init_Numeric_Comparison_Receive_User_Confirmation_case_2
+              solve( In_OOB( <'Initiator', ~rid>, 'User',
+                             <'Display', hash(<transcript, 'NC', ~v0.1, ~v1, '1'>)>
+                     ) ▶₀ #vr.9 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr.1>, 'User', 'Numpad' ) ▶₁ #vr.9 )
+                  case send_and_receive_OOB
+                  solve( In_OOB( <'Initiator', ~rid.1>, 'User', 'Numpad' ) ▶₀ #vr.12 )
+                    case send_and_receive_OOB
+                    by solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                                      <'Display', hash_of_transcript_v0_v1>
+                              ) ▶₁ #vr.12 )
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+next
+  case Init_PE0_Finish
+  solve( Init_PE0_Wait_User( ~rid, transcript, 'PE0', ~v0, ~v1,
+                             hash_of_transcript_v0_v1
+         ) ▶₀ #i )
+    case Init_PE0_Receive_Nonce_case_1
+    solve( Init_Authentication_End( ~rid,
+                                    hash(<transcript, 'PE0', ~v0, ~v1>), <transcript, 'PE0'>
+           ) ▶₁ #i )
+      case Attacker_Knows_Init_Password
+      solve( !KU( ~v1 ) @ #vk.1 )
+        case Init_Numeric_Comparison_Send_Nonce
+        solve( Init_Timer_Not_Elapased( ~rid.2 ) ▶₀ #vr.10 )
+          case Init_Start_Run_case_1
+          solve( In_OOB( 'User', <'Initiator', ~rid>,
+                         <'Entry', hash_of_transcript_v0_v1>
+                 ) ▶₁ #vr.12 )
+            case send_and_receive_OOB
+            by solve( Init_Stage0_End( ~rid, transcript.3, 'PE1', ~v0.1, RespCommit.1
+                      ) ▶₀ #vr.13 )
+          qed
+        next
+          case Init_Start_Run_case_2
+          by contradiction /* cyclic */
+        qed
+      next
+        case Init_PE0_Finish
+        solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                       <'Display', hash(<transcript.1, 'PE0', ~v1, ~v1.1>)>
+               ) ▶₀ #vr.16 )
+          case send_and_receive_OOB
+          solve( In_OOB( <'Responder', ~ridr>, 'User', 'Numpad' ) ▶₁ #vr.16 )
+            case send_and_receive_OOB
+            solve( Init_Timer_Not_Elapased( ~rid.1 ) ▶₀ #vr.17 )
+              case Init_Start_Run_case_1
+              solve( In_OOB( 'User', <'Initiator', ~rid>,
+                             <'Entry', hash_of_transcript_v0_v1>
+                     ) ▶₁ #vr.19 )
+                case send_and_receive_OOB
+                by solve( Init_Stage0_End( ~rid, transcript.2, 'PE1', ~v0.1, RespCommit
+                          ) ▶₀ #vr.20 )
+              qed
+            next
+              case Init_Start_Run_case_2
+              by contradiction /* cyclic */
+            qed
+          qed
+        qed
+      next
+        case Init_PE1_Decommit
+        solve( Init_Stage0_End( ~rid.1, transcript.1, 'PE1', ~v1, RespCommit
+               ) ▶₀ #vr.6 )
+          case Init_Receive_Commit
+          solve( Init_Timer_Not_Elapased( ~rid.2 ) ▶₀ #vr.10 )
+            case Init_Start_Run_case_1
+            solve( In_OOB( 'User', <'Initiator', ~rid>,
+                           <'Entry', hash_of_transcript_v0_v1>
+                   ) ▶₁ #vr.12 )
+              case send_and_receive_OOB
+              by solve( Init_Stage0_End( ~rid, transcript.3, 'PE1', ~v0.1, RespCommit.1
+                        ) ▶₀ #vr.13 )
+            qed
+          next
+            case Init_Start_Run_case_2
+            by contradiction /* cyclic */
+          qed
+        qed
+      next
+        case Resp_Numeric_Comparison_Send_Nonce
+        solve( !KU( ~v0 ) @ #vk.9 )
+          case Init_PE1_Decommit
+          by solve( Init_Stage0_End( ~rid.2, transcript.2, 'PE1', ~v0, RespCommit
+                    ) ▶₀ #vr.9 )
+        qed
+      next
+        case Resp_PE0_Decommit
+        solve( !KU( ~v0 ) @ #vk.10 )
+          case Init_PE1_Decommit
+          by solve( Init_Stage0_End( ~rid.2, transcript.2, 'PE1', ~v0, RespCommit
+                    ) ▶₀ #vr.9 )
+        qed
+      next
+        case Resp_PE1_Finish
+        solve( In_OOB( 'User', <'Initiator', ~ridr>,
+                       <'Entry', hash(<transcript.1, 'PE1', ~v0.1, ~v1>)>
+               ) ▶₁ #vr.10 )
+          case send_and_receive_OOB
+          solve( Init_Stage0_End( ~ridr, transcript.1, 'PE1', ~v0.2, RespCommit
+                 ) ▶₀ #vr.12 )
+            case Init_Receive_Commit
+            solve( In_OOB( <'Initiator', ~ridr>, 'User', 'Numpad' ) ▶₀ #vr.14 )
+              case send_and_receive_OOB
+              solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                             <'Display', hash(<transcript.1, 'PE1', ~v0.1, ~v1>)>
+                     ) ▶₁ #vr.14 )
+                case send_and_receive_OOB
+                solve( Init_Timer_Not_Elapased( ~rid.2 ) ▶₀ #vr.18 )
+                  case Init_Start_Run_case_1
+                  solve( In_OOB( 'User', <'Initiator', ~rid>,
+                                 <'Entry', hash_of_transcript_v0_v1>
+                         ) ▶₁ #vr.19 )
+                    case send_and_receive_OOB
+                    by solve( Init_Stage0_End( ~rid, transcript.2, 'PE1', ~v0.3, RespCommit.1
+                              ) ▶₀ #vr.20 )
+                  qed
+                next
+                  case Init_Start_Run_case_2
+                  by contradiction /* cyclic */
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case fresh
+        solve( !KU( ~v0 ) @ #vk.9 )
+          case Init_PE1_Decommit
+          by solve( Init_Stage0_End( ~rid.1, transcript.1, 'PE1', ~v0, RespCommit
+                    ) ▶₀ #vr.6 )
+        qed
+      qed
+    next
+      case Both_Parties_Know_Password
+      by contradiction /* from formulas */
+    qed
+  next
+    case Init_PE0_Receive_Nonce_case_2
+    solve( Init_Authentication_End( ~rid,
+                                    hash(<transcript, 'PE0', ~v0, ~v1>), <transcript, 'PE0'>
+           ) ▶₁ #i )
+      case Attacker_Knows_Init_Password
+      solve( Init_Timer_Not_Elapased( ~rid.1 ) ▶₀ #vr.4 )
+        case Init_Start_Run_case_1
+        solve( In_OOB( 'User', <'Initiator', ~rid.1>,
+                       <'Entry', hash_of_transcript_v0_v1>
+               ) ▶₁ #vr.6 )
+          case send_and_receive_OOB
+          solve( Init_Stage0_End( ~rid.1, transcript.1, 'PE1', ~v0.1, RespCommit
+                 ) ▶₀ #vr.8 )
+            case Init_Receive_Commit
+            solve( In_OOB( <'Initiator', ~rid.1>, 'User', 'Numpad' ) ▶₀ #vr.12 )
+              case send_and_receive_OOB
+              solve( In_OOB( <'Responder', ~ridr.1>, 'User',
+                             <'Display', hash_of_transcript_v0_v1>
+                     ) ▶₁ #vr.12 )
+                case send_and_receive_OOB_case_1
+                solve( Init_Stage0_End( ~rid.1, transcript.3, 'PE1', ~v0.3, RespCommit.1
+                       ) ▶₀ #vr.16 )
+                  case Init_Receive_Commit
+                  solve( !KU( ~v1 ) @ #vk.1 )
+                    case Init_PE1_Decommit
+                    solve( Init_Stage0_End( ~rid.2, transcript.3, 'PE1', ~v1, RespCommit.1
+                           ) ▶₀ #vr.19 )
+                      case Init_Receive_Commit
+                      solve( !KU( ~v0 ) @ #vk.12 )
+                        case Init_PE1_Decommit
+                        by solve( Init_Stage0_End( ~rid.2, transcript.3, 'PE1', ~v0, RespCommit.1
+                                  ) ▶₀ #vr.19 )
+                      qed
+                    qed
+                  next
+                    case Resp_Numeric_Comparison_Send_Nonce
+                    solve( !KU( ~v0 ) @ #vk.12 )
+                      case Init_PE1_Decommit
+                      by solve( Init_Stage0_End( ~rid.2, transcript.3, 'PE1', ~v0, RespCommit.1
+                                ) ▶₀ #vr.19 )
+                    qed
+                  next
+                    case fresh
+                    solve( !KU( ~v0 ) @ #vk.12 )
+                      case Init_PE1_Decommit
+                      by solve( Init_Stage0_End( ~rid.2, transcript.3, 'PE1', ~v0, RespCommit.1
+                                ) ▶₀ #vr.19 )
+                    qed
+                  qed
+                qed
+              next
+                case send_and_receive_OOB_case_2
+                solve( Init_Stage0_End( ~rid.1, transcript.3, 'PE1', ~v0.3, RespCommit.1
+                       ) ▶₀ #vr.16 )
+                  case Init_Receive_Commit
+                  solve( In_OOB( 'User', <'Responder', ~ridr>,
+                                 <'Pair', hash(<transcript.2, 'NC', ~v0.2, ~v1.1, '0'>)>
+                         ) ▶₁ #vr.18 )
+                    case send_and_receive_OOB_case_1
+                    by solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                                      <'Display', hash(<transcript.2, 'NC', ~v0.2, ~v1.1, '0'>)>
+                              ) ▶₀ #vr.22 )
+                  next
+                    case send_and_receive_OOB_case_2
+                    solve( In_OOB( <'Initiator', ~ridi>, 'User', 'Numpad' ) ▶₀ #vr.22 )
+                      case send_and_receive_OOB
+                      solve( In_OOB( <'Responder', ~ridr>, 'User',
+                                     <'Display', hash(<transcript.2, 'NC', ~v0.2, ~v1.1, '0'>)>
+                             ) ▶₁ #vr.22 )
+                        case send_and_receive_OOB
+                        by solve( Init_Stage0_End( ~ridi, transcript.3, 'PE1', ~v0.3,
+                                                   RespCommit.1
+                                  ) ▶₀ #vr.24 )
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case send_and_receive_OOB_case_3
+                solve( Init_Stage0_End( ~rid.1, transcript.3, 'PE1', ~v0.3, RespCommit.1
+                       ) ▶₀ #vr.16 )
+                  case Init_Receive_Commit
+                  solve( !KU( ~v1 ) @ #vk.1 )
+                    case Init_PE1_Decommit
+                    solve( Init_Stage0_End( ~rid.2, transcript.3, 'PE1', ~v1, RespCommit.1
+                           ) ▶₀ #vr.19 )
+                      case Init_Receive_Commit
+                      solve( !KU( ~v0 ) @ #vk.13 )
+                        case Init_PE1_Decommit
+                        by solve( Init_Stage0_End( ~rid.2, transcript.3, 'PE1', ~v0, RespCommit.1
+                                  ) ▶₀ #vr.19 )
+                      qed
+                    qed
+                  next
+                    case Resp_PE1_Finish
+                    solve( In_OOB( 'User', <'Initiator', ~ridr.1>,
+                                   <'Entry', hash(<transcript.2, 'PE1', ~v0.2, ~v1>)>
+                           ) ▶₁ #vr.21 )
+                      case send_and_receive_OOB
+                      solve( Init_Stage0_End( ~ridr.1, transcript.2, 'PE1', ~v0.3, RespCommit.1
+                             ) ▶₀ #vr.22 )
+                        case Init_Receive_Commit
+                        solve( !KU( ~v0 ) @ #vk.12 )
+                          case Init_PE1_Decommit
+                          by solve( Init_Stage0_End( ~rid.2, transcript.2, 'PE1', ~v0, RespCommit.1
+                                    ) ▶₀ #vr.21 )
+                        qed
+                      qed
+                    qed
+                  next
+                    case fresh
+                    solve( !KU( ~v0 ) @ #vk.13 )
+                      case Init_PE1_Decommit
+                      by solve( Init_Stage0_End( ~rid.2, transcript.3, 'PE1', ~v0, RespCommit.1
+                                ) ▶₀ #vr.19 )
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case Init_Start_Run_case_2
+        by contradiction /* cyclic */
+      qed
+    next
+      case Both_Parties_Know_Password
+      by contradiction /* from formulas */
+    qed
+  qed
+next
+  case Init_PE1_Finish
+  solve( Init_PE1_Wait_Confirm( ~rid, transcript, 'PE1', ~v0, commit(~v1),
+                                hash(<transcript, 'PE1', ~v0, ~v1>)
+         ) ▶₀ #i )
+    case Init_PE1_Receive_User_And_Start_PAKE
+    solve( Resp_Authentication_End( ~rid,
+                                    hash(<transcript, 'PE1', ~v0, ~v1>), <transcript, 'PE1'>
+           ) ▶₁ #i )
+      case Attacker_Knows_Resp_Password
+      solve( In_OOB( 'User', <'Initiator', ~rid>,
+                     <'Entry', hash(<transcript, 'PE1', ~v0, ~v1>)>
+             ) ▶₁ #vr )
+        case send_and_receive_OOB
+        solve( Init_Stage0_End( ~rid, transcript, 'PE1', ~v0, commit(~v1)
+               ) ▶₀ #vr.1 )
+          case Init_Receive_Commit_case_1
+          solve( In_OOB( 'User', <'Initiator', ~rid>,
+                         <'Entry', hash(<transcript, 'PE1', ~v0, ~v1>)>
+                 ) ▶₁ #vr.3 )
+            case send_and_receive_OOB
+            solve( Init_Stage0_End( ~rid, transcript, 'PE1', ~v0.1, RespCommit
+                   ) ▶₀ #vr.4 )
+              case Init_Receive_Commit
+              solve( In_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ) ▶₀ #vr.4 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr>, 'User',
+                               <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
+                       ) ▶₁ #vr.4 )
+                  case send_and_receive_OOB
+                  by contradiction /* from formulas */
+                qed
+              qed
+            qed
+          qed
+        next
+          case Init_Receive_Commit_case_2
+          solve( In_OOB( 'User', <'Initiator', ~rid>,
+                         <'Entry', hash(<transcript, 'PE1', ~v0, ~v1>)>
+                 ) ▶₁ #vr.3 )
+            case send_and_receive_OOB
+            solve( Init_Stage0_End( ~rid, transcript, 'PE1', ~v0.1, RespCommit
+                   ) ▶₀ #vr.4 )
+              case Init_Receive_Commit
+              solve( In_OOB( <'Initiator', ~rid>, 'User', 'Numpad' ) ▶₀ #vr.4 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr>, 'User',
+                               <'Display', hash(<transcript, 'PE1', ~v0, ~v1>)>
+                       ) ▶₁ #vr.4 )
+                  case send_and_receive_OOB
+                  by contradiction /* from formulas */
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case Both_Parties_Know_Password
+      by contradiction /* from formulas */
+    qed
+  qed
+qed
+
+lemma Responder_Injective_Authentication [reuse]:
+  all-traces
+  "∀ ridr transcript method #i.
+    (Resp_Success( ridr, transcript, method ) @ #i) ⇒
+    (∃ ridi #j. (Init_Running( ridi, transcript, method ) @ #j) ∧ (#j < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ ridr transcript method #i.
+  (Resp_Success( ridr, transcript, method ) @ #i)
+ ∧
+  ∀ ridi #j. (Init_Running( ridi, transcript, method ) @ #j) ⇒ ¬(#j < #i)"
+*/
+simplify
+solve( Resp_Success( ridr, transcript, method ) @ #i )
+  case Resp_Numeric_Comparison_Receive_User_Confirmation_Again
+  solve( Resp_Timer_Not_Elapased( ~rid ) ▶₀ #i )
+    case Resp_Start_Run
+    solve( Resp_NC_Wait_User1( ~rid, transcript, 'NC', ~v0, ~v1 ) ▶₁ #i )
+      case Resp_Numeric_Comparison_Send_User_Confirmation1
+      solve( In_OOB( 'User', <'Responder', ~rid>,
+                     <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+             ) ▶₂ #i )
+        case send_and_receive_OOB_case_1
+        solve( In_OOB( 'User', <'Responder', ~rid>,
+                       <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+               ) ▶₁ #vr.3 )
+          case send_and_receive_OOB_case_1
+          solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                         <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                 ) ▶₀ #vr.7 )
+            case send_and_receive_OOB
+            solve( In_OOB( <'Responder', ~rid>, 'User',
+                           <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                   ) ▶₁ #vr.7 )
+              case send_and_receive_OOB
+              solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                             <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                     ) ▶₀ #vr.9 )
+                case send_and_receive_OOB
+                by contradiction /* from formulas */
+              qed
+            qed
+          qed
+        next
+          case send_and_receive_OOB_case_2
+          solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                         <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                 ) ▶₀ #vr.7 )
+            case send_and_receive_OOB
+            solve( In_OOB( <'Responder', ~rid>, 'User',
+                           <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                   ) ▶₁ #vr.7 )
+              case send_and_receive_OOB
+              solve( In_OOB( <'Initiator', ~ridi.1>, 'User', 'Numpad' ) ▶₀ #vr.9 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~rid>, 'User',
+                               <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                       ) ▶₁ #vr.9 )
+                  case send_and_receive_OOB
+                  solve( Init_NC_Receive_User( ~ridi, transcript, 'NC', ~v0, ~v1
+                         ) ▶₀ #vr.11 )
+                    case Init_Numeric_Comparison_Receive_User_Confirmation_case_1
+                    by contradiction /* from formulas */
+                  next
+                    case Init_Numeric_Comparison_Receive_User_Confirmation_case_2
+                    by contradiction /* from formulas */
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case send_and_receive_OOB_case_2
+        solve( In_OOB( 'User', <'Responder', ~rid>,
+                       <'Pair', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+               ) ▶₁ #vr.3 )
+          case send_and_receive_OOB_case_1
+          solve( In_OOB( <'Initiator', ~ridi>, 'User', 'Numpad' ) ▶₀ #vr.7 )
+            case send_and_receive_OOB
+            solve( In_OOB( <'Responder', ~rid>, 'User',
+                           <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                   ) ▶₁ #vr.7 )
+              case send_and_receive_OOB
+              solve( In_OOB( <'Initiator', ~ridi.1>, 'User',
+                             <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                     ) ▶₀ #vr.9 )
+                case send_and_receive_OOB
+                by contradiction /* from formulas */
+              qed
+            qed
+          qed
+        next
+          case send_and_receive_OOB_case_2
+          solve( In_OOB( <'Initiator', ~ridi>, 'User', 'Numpad' ) ▶₀ #vr.7 )
+            case send_and_receive_OOB
+            solve( In_OOB( <'Responder', ~rid>, 'User',
+                           <'Display', hash(<transcript, 'NC', ~v0, ~v1, '1'>)>
+                   ) ▶₁ #vr.7 )
+              case send_and_receive_OOB
+              solve( In_OOB( <'Initiator', ~ridi.1>, 'User', 'Numpad' ) ▶₀ #vr.9 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~rid>, 'User',
+                               <'Display', hash(<transcript, 'NC', ~v0, ~v1, '0'>)>
+                       ) ▶₁ #vr.9 )
+                  case send_and_receive_OOB
+                  solve( Init_Stage0_End( ~ridi, transcript.1, 'PE1', ~v0.1, RespCommit
+                         ) ▶₀ #vr.11 )
+                    case Init_Receive_Commit
+                    by solve( Init_Stage0_End( ~ridi.1, transcript.2, 'PE1', ~v0.2,
+                                               RespCommit.1
+                              ) ▶₀ #vr.14 )
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+next
+  case Resp_PE0_Finish
+  solve( Resp_PE0_Wait_Confirm( ~rid, transcript, 'PE0', ~v1, commit(~v0),
+                                hash(<transcript, 'PE0', ~v0, ~v1>)
+         ) ▶₀ #i )
+    case Resp_PE0_Start_Auth
+    solve( Resp_Authentication_End( ~rid,
+                                    hash(<transcript, 'PE0', ~v0, ~v1>), <transcript, 'PE0'>
+           ) ▶₁ #i )
+      case Attacker_Knows_Resp_Password
+      solve( In_OOB( <'Initiator', ~ridi>, 'User',
+                     <'Display', hash(<transcript, 'PE0', ~v0, ~v1>)>
+             ) ▶₀ #vr.4 )
+        case send_and_receive_OOB_case_1
+        by contradiction /* from formulas */
+      next
+        case send_and_receive_OOB_case_2
+        by contradiction /* from formulas */
+      qed
+    next
+      case Both_Parties_Know_Password_case_1
+      by contradiction /* from formulas */
+    next
+      case Both_Parties_Know_Password_case_2
+      by contradiction /* from formulas */
+    qed
+  qed
+next
+  case Resp_PE1_Finish
+  solve( Resp_PE1_Wait_User( ~rid, transcript, 'PE1', ~v0, ~v1,
+                             hash_of_transcript_v0_v1
+         ) ▶₀ #i )
+    case Resp_PE1_Receive_Nonce
+    solve( Init_Authentication_End( ~rid,
+                                    hash(<transcript, 'PE1', ~v0, ~v1>), <transcript, 'PE1'>
+           ) ▶₁ #i )
+      case Attacker_Knows_Init_Password
+      solve( !KU( ~v0 ) @ #vk.1 )
+        case Init_Numeric_Comparison_Send_Nonce_case_1
+        solve( !KU( ~v1 ) @ #vk.9 )
+          case Init_PE1_Decommit
+          by solve( Init_Stage0_End( ~rid.2, transcript.2, 'PE1', ~v1, RespCommit.1
+                    ) ▶₀ #vr.9 )
+        qed
+      next
+        case Init_Numeric_Comparison_Send_Nonce_case_2
+        solve( Init_Timer_Not_Elapased( ~rid.2 ) ▶₀ #vr.9 )
+          case Init_Start_Run_case_1
+          solve( In_OOB( 'User', <'Initiator', ~rid.2>,
+                         <'Entry', hash_of_transcript_v0_v1>
+                 ) ▶₁ #vr.10 )
+            case send_and_receive_OOB
+            solve( Init_Stage0_End( ~rid.2, transcript.2, 'PE1', ~v0.1, RespCommit.1
+                   ) ▶₀ #vr.11 )
+              case Init_Receive_Commit
+              solve( In_OOB( <'Initiator', ~rid.2>, 'User', 'Numpad' ) ▶₀ #vr.14 )
+                case send_and_receive_OOB
+                solve( In_OOB( <'Responder', ~ridr>, 'User',
+                               <'Display', hash_of_transcript_v0_v1>
+                       ) ▶₁ #vr.14 )
+                  case send_and_receive_OOB
+                  by contradiction /* cyclic */
+                qed
+              qed
+            qed
+          qed
+        next
+          case Init_Start_Run_case_2
+          by contradiction /* cyclic */
+        qed
+      next
+        case Init_PE1_Decommit
+        solve( Init_Stage0_End( ~rid.1, transcript.1, 'PE1', ~v0, RespCommit
+               ) ▶₀ #vr.5 )
+          case Init_Receive_Commit_case_1
+          solve( !KU( ~v1 ) @ #vk.10 )
+            case Init_PE1_Decommit
+            by solve( Init_Stage0_End( ~rid.2, transcript.2, 'PE1', ~v1, RespCommit.1
+                      ) ▶₀ #vr.9 )
+          qed
+        next
+          case Init_Receive_Commit_case_2
+          solve( Init_Timer_Not_Elapased( ~rid.2 ) ▶₀ #vr.9 )
+            case Init_Start_Run_case_1
+            solve( In_OOB( 'User', <'Initiator', ~rid.2>,
+                           <'Entry', hash_of_transcript_v0_v1>
+                   ) ▶₁ #vr.10 )
+              case send_and_receive_OOB
+              solve( Init_Stage0_End( ~rid.2, transcript.2, 'PE1', ~v0.1, RespCommit.1
+                     ) ▶₀ #vr.11 )
+                case Init_Receive_Commit
+                solve( In_OOB( <'Initiator', ~rid.2>, 'User', 'Numpad' ) ▶₀ #vr.14 )
+                  case send_and_receive_OOB
+                  solve( In_OOB( <'Responder', ~ridr>, 'User',
+                                 <'Display', hash_of_transcript_v0_v1>
+                         ) ▶₁ #vr.14 )
+                    case send_and_receive_OOB
+                    by contradiction /* cyclic */
+                  qed
+                qed
+              qed
+            qed
+          next
+            case Init_Start_Run_case_2
+            by contradiction /* cyclic */
+          qed
+        qed
+      next
+        case fresh
+        solve( !KU( ~v1 ) @ #vk.9 )
+          case Init_PE1_Decommit
+          by solve( Init_Stage0_End( ~rid.1, transcript.1, 'PE1', ~v1, RespCommit
+                    ) ▶₀ #vr.5 )
+        qed
+      qed
+    next
+      case Both_Parties_Know_Password
+      solve( In_OOB( 'User', <'Initiator', ~ridr>,
+                     <'Entry', hash(<transcript, 'PE1', ~v0, ~v1>)>
+             ) ▶₁ #vr.5 )
+        case send_and_receive_OOB
+        solve( Init_Stage0_End( ~ridr, transcript, 'PE1', ~v0.1, RespCommit
+               ) ▶₀ #vr.6 )
+          case Init_Receive_Commit_case_1
+          by contradiction /* from formulas */
+        next
+          case Init_Receive_Commit_case_2
+          by contradiction /* from formulas */
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma Two_Sided_Injective_Authentication:
+  all-traces
+  "∀ ridi ridr transcript0 transcript1 method0 method1 #i0 #i1.
+    ((Init_Success( ridi, transcript0, method0 ) @ #i0) ∧
+     (Resp_Success( ridr, transcript1, method1 ) @ #i1)) ⇒
+    ((∃ rid #j.
+       (Resp_Running( rid, transcript0, method0 ) @ #j) ∧ (#j < #i0)) ∨
+     (∃ rid #j.
+       (Init_Running( rid, transcript1, method1 ) @ #j) ∧ (#j < #i1)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ ridi ridr transcript0 transcript1 method0 method1 #i0 #i1.
+  (Init_Success( ridi, transcript0, method0 ) @ #i0) ∧
+  (Resp_Success( ridr, transcript1, method1 ) @ #i1)
+ ∧
+  (∀ rid #j.
+    (Resp_Running( rid, transcript0, method0 ) @ #j) ⇒ ¬(#j < #i0)) ∧
+  (∀ rid #j.
+    (Init_Running( rid, transcript1, method1 ) @ #j) ⇒ ¬(#j < #i1))"
+*/
+simplify
+by contradiction /* from formulas */
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: UNKNOWN, branch: UNKNOWN
+Compiled at: 2026-03-08 10:05:47.616272992 UTC
+*/
+
+end
