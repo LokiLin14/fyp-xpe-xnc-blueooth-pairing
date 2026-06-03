@@ -14,6 +14,8 @@ restriction Equality:
 restriction Inequality:
     "All x #i. Neq(x,x) @ #i ==> F"
 
+functions: compute_generator/1
+
 rule PAKE_Init_Active_Attack_Success: 
     [
         PAKE_Init_Begin(password), 

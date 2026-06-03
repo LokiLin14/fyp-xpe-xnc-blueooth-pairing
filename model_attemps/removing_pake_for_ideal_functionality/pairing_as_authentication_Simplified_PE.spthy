@@ -108,7 +108,7 @@ rule Resp_Send_Commit:
     --> 
     [
         Out(commit(~v1)), 
-        Resp_Stage0_End(~rid, transcript, 'NC', ~v1, InitCommit), 
+        Resp_Stage0_End(~rid, transcript, 'NC', ~v1, InitCommit)
     ]
 
 rule Init_Receive_Commit: 
