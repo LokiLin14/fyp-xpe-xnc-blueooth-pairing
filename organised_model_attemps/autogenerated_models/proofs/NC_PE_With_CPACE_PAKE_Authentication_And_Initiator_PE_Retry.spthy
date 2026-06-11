@@ -2861,8 +2861,8 @@ by contradiction /* from formulas */
 Generated from:
 Tamarin version 1.12.0
 Maude version 3.5.1
-Git revision: UNKNOWN, branch: UNKNOWN
-Compiled at: 2026-03-08 10:05:47.616272992 UTC
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
 */
 
 end

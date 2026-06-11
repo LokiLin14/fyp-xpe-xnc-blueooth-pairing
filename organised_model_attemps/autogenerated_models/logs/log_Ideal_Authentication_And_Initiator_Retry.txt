@@ -1,1 +1,1 @@
-timeout exceeded (4m)
+tamarin failed with exit code 137

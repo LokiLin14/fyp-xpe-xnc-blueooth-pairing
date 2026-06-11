@@ -9,6 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgmp10 \
     unzip \
     locales \
+    make \
+    m4 \ 
     && rm -rf /var/lib/apt/lists/*
 
 # Generate and configure the UTF-8 locale explicitly
@@ -31,4 +33,4 @@ RUN mkdir -p ./outputs
 
 ENTRYPOINT ["/bin/bash", "-c"]
 
-CMD ["tamarin-prover --prove --heuristic=S +RTS -N64 -M500G -RTS pairing_as_authentication_XNC_Init_Resp_Retry.spthy --output=./outputs/output.spthy 1>./outputs/log.txt 2>./outputs/errors.txt"]
+CMD ["make all"]
