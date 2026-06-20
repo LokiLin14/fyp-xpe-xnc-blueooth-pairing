@@ -1,0 +1,187 @@
+# Global variables modelling interaction with the user  
+initiator_display = None  
+responder_display = None  
+user_to_initiator_response = None  
+user_to_responder_response = None
+
+# The IO Capabilities are defined before we run the model
+# one of NoInputNoOutput, KeyboardOnly, DisplayOnly, DisplayYesNo, and KeyboardDisplay 
+initiator_IO_Cap = KeyboardDisplay  
+responder_IO_Cap = KeyboardDisplay  
+
+# Global variables modelling the initiator and responder's state,  
+# 1. the state models what step of the protocol the device is at  
+# 2. the LTK models if the device succeeded, necessary for reveal  
+initiator = { .state = Idle }  
+responder = { .state = Idle }  
+initiator_LTK = None  
+responder_LTK = None  
+
+fun Send_Initiator(responder_message) : Message {  
+    # IO Capabilities Exchange
+    if initiator.state == Idle {
+        initiator.state == Waiting_For_IO_Cap
+        return initiator_IO_Cap
+    }
+
+    # DH Key Exchange
+    if (initiator.state == Waiting_For_IO_Cap) {
+        initiator.resp_io_cap = responder_message
+        initiator.init_sec_key <$ Gen_DH_Sec_Key()
+        initiator.init_pub_key = exp(dh_group, initiator.init_sec_key)
+        initiator.state = Wait_Pub_Key
+        return initiator.init_pub_key
+    }
+    if (initiator.state == Wait_Pub_Key) {
+        initiator.resp_pub_key = responder_message
+        initiator.dh_key = exp(initiator.resp_pub_key, initiator.init_sec_key)
+        initiator.association_mode = MapOfIOCapabilitiesToAssociationMode[(initiator_IO_Cap, initiator.resp_io_cap)]
+        initiator.state = Start_Associaton_Mode
+    }
+
+    # Association mode specific code: XNC, XPE display, or XPE numberpad 
+    ## XNC 
+    if (initiator.state == Start_Associaton_Mode && initiator.association_mode == XNC) {
+        initiator.nonce <$ Nonces # Randomly sample a nonce out of possible nonces
+        (initiator.commit, initiator.decommit) <$ commit(initiator.nonce)
+        initiator.state = NC_Wait_For_Commit
+        return initiator.commit
+    }
+    if (initiator.state == NC_Wait_For_Commit) {
+        initiator.resp_commit = responder_message
+        initiator.state = NC_Wait_For_Decommit
+        return initiator.decommit
+    }
+    if (initiator.state == NC_Wait_For_Decommit) {
+        initiator.resp_decommit = responder_message
+        if (verify(initiator.resp_commit, initiator.resp_decommit) == False) {
+            initiator.state = Failed 
+            return None
+        }
+        initiator.resp_nonce = open(initiator.resp_commit, initiator.resp_decommit) 
+        passkey = hash(
+            initiator.init_pub_key, 
+            initiator.resp_pub_key, 
+            initiator_IO_Cap, 
+            initiator.resp_io_cap, 
+            initiator.nonce, 
+            initiator.resp_nonce,
+            "first comparison"
+        )
+        initiator_display = ("Display", passkey)
+        user_to_initiator_response = None
+        initiator.state = Wait_For_First_User_Confirmation
+        return None 
+    }
+    if (initiator.state == Wait_For_First_User_Confirmation && user_to_initiator_response == "Pair") {
+        # I think this hash can be an xor without compromising security actually? 
+        passkey = hash(
+            initiator.init_pub_key, 
+            initiator.resp_pub_key, 
+            initiator_IO_Cap, 
+            initiator.resp_io_cap, 
+            initiator.nonce, 
+            initiator.resp_nonce,
+            "second comparison"
+        )
+        initiator_display = ("Display", passkey)
+        user_to_initiator_response = None
+        initiator.state = Wait_For_Second_User_Confirmation
+        return None
+    }
+    if (initiator.state == Wait_For_Second_User_Confirmation && user_to_initiator_response == "Pair") {
+        if (initiator.timeout == True) {
+            initiator.state = Failed 
+            return None 
+        }
+        initiator_LTK = xor(initiator.dh_key, initiator.nonce, initiator.resp_nonce))
+        initiator.state = Success
+        return None 
+    }
+
+    ## XPE where initiator displays passkey and responder receives passkey
+    if (initiator.state == Start_Associaton_Mode && initiator.association_mode == XNC) {
+        initiator.nonce <$ Nonces # Randomly sample a nonce out of possible nonces
+        (initiator.commit, initiator.decommit) <$ commit(initiator.nonce)
+        initiator.state = Wait_For_Nonce
+        return initiator.commit
+    }
+    if (initiator.state == Wait_For_Nonce) {
+        initiator.resp_nonce = responder_message
+        initiator.passkey = hash(
+            initiator.init_pub_key, 
+            initiator.resp_pub_key, 
+            initiator_IO_Cap, 
+            initiator.resp_io_cap, 
+            initiator.nonce, 
+            initiator.resp_nonce,
+        )
+        initiator_display = ("Display", passkey)
+        pake_generator = Get_Cpace_Group_Generator(initiator.passkey)
+        initiator.init_pake_sec_key <$ Gen_DH_Sec_Key()
+        initiator.state = Wait_For_Pake
+        return exp(pake_generator, initiator.init_pake_sec_key)
+    }
+    if (initiator.state == Wait_For_Pake) {
+        pake_key = exp(responder_message, initiator.init_pake_sec_key)
+        initiator.state = Success
+        initiator_LTK = xor(initiator.dh_key, pake_key)
+        return initiator.decommit
+    }
+
+    ## XPE where initiator receives passkey and responder displays passkey
+    if (initiator.state == Start_Associaton_Mode && initiator.association_mode == XNC) {
+        initiator.state = PE_Wait_For_Commit
+        return None 
+    }
+    if (initiator.state == PE_Wait_For_Commit) {
+        initiator.resp_commit = responder_message
+        initiator.nonce <$ Nonces
+        initiator.state = PE_Wait_For_Passkey
+        initiator_display = ("Numpad")
+        return initiator.nonce
+    }
+    if (initiator.state == PE_Wait_For_Passkey && user_to_initiator_response.first == "Number") {
+        initiator.passkey = user_to_initiator_response.second 
+        pake_generator = Get_Cpace_Group_Generator(initiator.passkey)
+        initiator.init_pake_sec_key <$ Gen_DH_Sec_Key()
+        initiator.pake_pub_key = exp(pake_generator, initiator.init_pake_sec_key) 
+        initiator.pake_sec_key = exp(responder_message, initiator.init_pake_sec_key)
+        initiator.state == PE_Wait_For_Decommit
+        return initiator.pake_pub_key
+    }
+    if (initiator.state == PE_Wait_For_Decommit) {
+        decommit = responder_message
+        if (verify(initiator.commit, decommit) == False) {
+            initiator.state == Failed 
+            return None 
+        }
+        resp_nonce = open(initiator.commit, decommit)
+        calc_passkey = hash(
+            initiator.init_pub_key, 
+            initiator.resp_pub_key, 
+            initiator_IO_Cap, 
+            initiator.resp_io_cap, 
+            initiator.nonce, 
+            resp_nonce,
+        )
+        if (initiator.passkey != calc_passkey) {
+            initiator.state == Failed 
+            return None 
+        }
+        initiator.state = Success
+        initiator.secret_key = xor(initiator.dh_key, initiator.pake_sec_key)
+        return None 
+    }
+}
+
+fun Send_Responder(initiator_message) : Message {  
+	if responder.state == Idle {  
+		responder.resp_sec_key = Gen_DH_Sec_Key()  
+		responder.init_pub_key = initiator_message  
+		responder.secret_key = initiator_message ^ responder.resp_sec_key  
+		responder.state = Wait_IO_Cap  
+		return responder.resp_sec_key  
+	}  
+	...  
+}  
