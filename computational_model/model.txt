@@ -100,7 +100,7 @@ fun Send_Initiator(responder_message) : Message {
     }
 
     ## XPE where initiator displays passkey and responder receives passkey
-    if (initiator.state == Start_Associaton_Mode && initiator.association_mode == XNC) {
+    if (initiator.state == Start_Associaton_Mode && initiator.association_mode == PE_Init_Display) {
         initiator.nonce <$ Nonces # Randomly sample a nonce out of possible nonces
         (initiator.commit, initiator.decommit) <$ commit(initiator.nonce)
         initiator.state = Wait_For_Nonce
@@ -130,7 +130,7 @@ fun Send_Initiator(responder_message) : Message {
     }
 
     ## XPE where initiator receives passkey and responder displays passkey
-    if (initiator.state == Start_Associaton_Mode && initiator.association_mode == XNC) {
+    if (initiator.state == Start_Associaton_Mode && initiator.association_mode == PE_Resp_Display) {
         initiator.state = PE_Wait_For_Commit
         return None 
     }
@@ -175,13 +175,218 @@ fun Send_Initiator(responder_message) : Message {
     }
 }
 
-fun Send_Responder(initiator_message) : Message {  
-	if responder.state == Idle {  
-		responder.resp_sec_key = Gen_DH_Sec_Key()  
-		responder.init_pub_key = initiator_message  
-		responder.secret_key = initiator_message ^ responder.resp_sec_key  
-		responder.state = Wait_IO_Cap  
-		return responder.resp_sec_key  
+fun Send_Responder(initiator_message) : Message {
+    # IO Capabilities Exchange
+    if responder.state == Idle {
+        responder.init_io_cap = initiator_message
+        responder.state = Wait_For_DH_Pub_Key
+        return responder_IO_Cap
+    }
+
+    # DH Key Exchange
+    if (responder.state == Wait_For_DH_Pub_Key) {
+        responder.init_pub_key = initiator_message
+        responder.resp_sec_key <$ Gen_DH_Sec_Key()
+        responder.resp_pub_key = exp(dh_group, responder.resp_sec_key)
+        responder.dh_key = exp(responder.init_pub_key, responder.resp_sec_key)
+        responder.association_mode = MapOfIOCapabilitiesToAssociationMode[(responder.init_io_cap, responder_IO_Cap)]
+        responder.state = Start_Associaton_Mode
+        return responder.resp_pub_key
+    }
+
+    # Association mode specific code: NC, PE display, or PE numberpad
+
+    ## NC (Numeric Comparison)
+    if (responder.state == Start_Associaton_Mode && responder.association_mode == NC) {
+        responder.init_commit = initiator_message
+        responder.nonce <$ Nonces
+        (responder.commit, responder.decommit) <$ commit(responder.nonce)
+        responder.state = NC_Wait_For_Init_Decommit
+        return responder.commit
+    }
+    if (responder.state == NC_Wait_For_Init_Decommit) {
+        responder.init_decommit = initiator_message
+        if (verify(responder.init_commit, responder.init_decommit) == False) {
+            responder.state = Failed
+            return None
+        }
+        responder.init_nonce = open(responder.init_commit, responder.init_decommit)
+        passkey = hash(
+            responder.init_pub_key,
+            responder.resp_pub_key,
+            responder.init_io_cap,
+            responder_IO_Cap,
+            responder.init_nonce,
+            responder.nonce,
+            "first comparison"
+        )
+        responder_display = ("Display", passkey)
+        user_to_responder_response = None
+        responder.state = Wait_For_First_User_Confirmation
+        return responder.decommit
+    }
+    if (responder.state == Wait_For_First_User_Confirmation && user_to_responder_response == "Pair") {
+        passkey = hash(
+            responder.init_pub_key,
+            responder.resp_pub_key,
+            responder.init_io_cap,
+            responder_IO_Cap,
+            responder.init_nonce,
+            responder.nonce,
+            "second comparison"
+        )
+        responder_display = ("Display", passkey)
+        user_to_responder_response = None
+        responder.state = Wait_For_Second_User_Confirmation
+        return None
+    }
+    if (responder.state == Wait_For_Second_User_Confirmation && user_to_responder_response == "Pair") {
+        if (responder.timeout == True) {
+            responder.state = Failed
+            return None
+        }
+        responder_LTK = xor(responder.dh_key, responder.init_nonce, responder.nonce)
+        responder.state = Success
+        return None
+    }
+
+    ## PE_Init_Display (initiator displays passkey, responder receives passkey)
+    if (responder.state == Start_Associaton_Mode && responder.association_mode == PE_Init_Display) {
+        responder.init_commit = initiator_message
+        responder.nonce <$ Nonces
+        responder.state = PE_Display_Wait_For_Init_PAKE_Pub_Key
+        return responder.nonce
+    }
+    if (responder.state == PE_Display_Wait_For_Init_PAKE_Pub_Key && user_to_responder_response.first == "Number") {
+        responder.passkey = user_to_responder_response.second
+        responder.init_pake_pub_key = initiator_message
+        pake_generator = Get_Cpace_Group_Generator(responder.passkey)
+        responder.resp_pake_sec_key <$ Gen_DH_Sec_Key()
+        responder.pake_key = exp(responder.init_pake_pub_key, responder.resp_pake_sec_key)
+        responder.state = PE_Display_Wait_For_Decommit
+        return exp(pake_generator, responder.resp_pake_sec_key)
+    }
+    if (responder.state == PE_Display_Wait_For_Decommit) {
+        responder.init_decommit = initiator_message
+        if (verify(responder.init_commit, responder.init_decommit) == False) {
+            responder.state = Failed
+            return None
+        }
+        responder.init_nonce = open(responder.init_commit, responder.init_decommit)
+        calc_passkey = hash(
+            responder.init_pub_key,
+            responder.resp_pub_key,
+            responder.init_io_cap,
+            responder_IO_Cap,
+            responder.init_nonce,
+            responder.nonce,
+        )
+        if (responder.passkey != calc_passkey) {
+            responder.state = Failed
+            return None
+        }
+        responder_LTK = xor(responder.dh_key, responder.pake_key)
+        responder.state = Success
+        return None
+    }
+
+    ## PE_Resp_Display (responder displays passkey, initiator receives via numpad)
+    if (responder.state == Start_Associaton_Mode && responder.association_mode == PE_Resp_Display) {
+        responder.nonce <$ Nonces
+        (responder.commit, responder.decommit) <$ commit(responder.nonce)
+        responder.state = PE_Numpad_Wait_For_Nonce
+        return responder.commit
+    }
+    if (responder.state == PE_Numpad_Wait_For_Nonce) {
+        responder.init_nonce = initiator_message
+        passkey = hash(
+            responder.init_pub_key,
+            responder.resp_pub_key,
+            responder.init_io_cap,
+            responder_IO_Cap,
+            responder.init_nonce,
+            responder.nonce,
+        )
+        responder_display = ("Display", passkey)
+        pake_generator = Get_Cpace_Group_Generator(passkey)
+        responder.resp_pake_sec_key <$ Gen_DH_Sec_Key()
+        responder.state = PE_Numpad_Wait_For_Init_PAKE_Pub_Key
+        return exp(pake_generator, responder.resp_pake_sec_key)
+    }
+    if (responder.state == PE_Numpad_Wait_For_Init_PAKE_Pub_Key) {
+        pake_key = exp(initiator_message, responder.resp_pake_sec_key)
+        responder_LTK = xor(responder.dh_key, pake_key)
+        responder.state = Success
+        return responder.decommit
+    }
+}
+
+fun Restart_Initiator() {  
+	if (requires_timeout(initiator_state) == True) {  
+		responder_state.timeout = True  
 	}  
-	...  
+	initiator_state = Idle  
+	initiator_state.timeout = False  
+}
+	
+fun Restart_Responder() {  
+	if (requires_timeout(responder_state) == True) {  
+		initiator_state.timeout = True  
+	}  
+	responder_state = Idle  
+	responder_state.timeout = False  
+}
+
+fun User_Do_Action() {  
+	if initiator_display == Number && responder_display == Number {  
+		if (initiator_display.passkey == responder_display.passkey) {  
+			initiator_response = Pair  
+			responder_responder = Pair  
+		} else {  
+			initiator_response = Fail  
+			responder_response = Fail  
+		}  
+	}  
+	if initiator_display == Number && responder_display == Numpad {  
+		initiator_response = Pair # method-confusion response  
+		responder_response = Passkey(initiator_display.passkey)  
+	}  
+	if initiator_display == Numpad && responder_display == Number  {  
+		initiator_display = Passkey(responder_display.passkey)  
+		responder_display = Pair # method-confusion response  
+	}  
+}  
+
+# Security Statement in real-vs-random framework  
+adversary_tested = False  
+# Randomly assign a true or false to secret bit  
+secret_bit <$ {True, False}  
+fun test(init_or_resp : bool) : Option<Secret_Key> {  
+	if (adversary_tested == True) {  
+		return None  
+	}  
+	adversary_tested = True  
+	if (init_or_resp == True) {  
+		# Respond with the initiator's secret  
+		if initiator_LTK == None {  
+			return None  
+		}  
+		if secret_bit == True {  
+			random_ltk <$ Possible_LTKs  
+			return random_ltk  
+		} else {  
+			return initiator_LTK  
+		}  
+	} else {  
+		# Respond with responder's secret  
+		if initiator_LTK == None {  
+			return None  
+		}  
+		if secret_bit == True {  
+			random_ltk <$ Possible_LTKs  
+			return random_ltk  
+		} else {  
+			return initiator_LTK  
+		}  
+	}  
 }  
